@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Details</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    background-color: #f8f9fa;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .top-buttons {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 15px;
+    z-index: 100;
+  }
+
+  .top-buttons button {
+    background-color: #00bcd4;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .top-buttons button:hover {
+    background-color: #0097a7;
+  }
+  .recipe-container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .steps {
+    background-image: url("download (2).jpeg");
+    background-size: cover;
+    background-position:center ;
+    flex: 1.3;
+    padding: 80px;
+    color:#222;
+    overflow-y: auto;
+    position: relative;
+    
+  }
+  .steps::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 0;
+}
+
+  .steps h2 {
+    margin-top: 100px;
+    font-size: 32px;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+
+  .steps ol {
+    font-size: 18px;
+    line-height: 2.3;
+    position: relative;
+    z-index: 1;
+  }
+
+  .video-section {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  video {
+    width: 70%;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+
+
+<div class="top-buttons">
+  <button onclick="goHome()">🏠 Home</button>
+  <button onclick="toggleLanguage()">🌐 Language</button>
+</div>
+
+<div class="recipe-container">
+  <div class="steps" id="steps"></div>
+  <div class="video-section">
+    <video id="recipeVideo" controls></video>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const recipeName = urlParams.get("name");
+  const heart = document.getElementById("heart");
+  const steps = document.getElementById("steps");
+  const video = document.getElementById("recipeVideo");
+  let isEnglish = true;
+
+  const recipes = {
+    butter_chicken: {
+      en: {
+        title: "Butter Chicken",
+        steps: [
+          "Marinate chicken with yogurt and spices for at least 30 minutes.",
+          "Heat butter in a pan and sauté onions until golden brown.",
+          "Add tomatoes, cook till soft, and blend into a smooth paste.",
+          "Cook marinated chicken until tender.",
+          "Mix in cream, butter, and garam masala. Simmer for 5 minutes.",
+          "Serve hot with naan or rice."
+
+    ],
+        video: "videos/butter_chicken.mp4"
+      },
+      kn: {
+        title: "ಬಟರ್ ಚಿಕನ್",
+        steps: [
+           "ಚಿಕನ್ ಅನ್ನು ಮೊಸರು ಮತ್ತು ಮಸಾಲೆಗಳೊಂದಿಗೆ ಕನಿಷ್ಠ 30 ನಿಮಿಷಗಳ ಕಾಲ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+          "ಬೆಣ್ಣೆಯನ್ನು ಪ್ಯಾನ್ನಲ್ಲಿ ಬಿಸಿ ಮಾಡಿ ಮತ್ತು ಈರುಳ್ಳಿಯನ್ನು ಬಂಗಾರದ ಬಣ್ಣ ಬರುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+          "ಟೊಮ್ಯಾಟೊ ಸೇರಿಸಿ, ಸೊಪ್ಪಾಗುವವರೆಗೆ ಬೇಯಿಸಿ ಮತ್ತು ಪೇಸ್ಟ್ ಮಾಡಿ.",
+          "ಮೆರಿನೇಟ್ ಮಾಡಿದ ಚಿಕನ್ ಬೇಯಿಸಿ.",
+          "ಕ್ರೀಮ್, ಬೆಣ್ಣೆ ಮತ್ತು ಗರಂ ಮಸಾಲ ಸೇರಿಸಿ 5 ನಿಮಿಷಗಳ ಕಾಲ ಬೇಯಿಸಿ.",
+          "ನಾನ್ ಅಥವಾ ಅನ್ನದೊಂದಿಗೆ ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+      ],
+        video: "videos/butter_chicken.mp4"
+      }
+    },
+   chicken_biryani: {
+      en: {
+        title: "Chicken Biryani",
+        steps: [
+          "Wash and marinate chicken with curd and spices.",
+          "Cook basmati rice until 70% done.",
+          "Layer chicken and rice in a pot.",
+          "Add saffron milk and fried onions.",
+          "Cover and cook on low flame for 20 minutes.",
+          "Serve hot with raita."
+        ],
+        video: "videos/chicken_biriyani.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಬಿರಿಯಾನಿ",
+        steps: [
+          "ಚಿಕನ್ ಅನ್ನು ಮೊಸರು ಮತ್ತು ಮಸಾಲೆಗಳಿಂದ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+          "ಬಾಸ್ಮತಿ ಅಕ್ಕಿಯನ್ನು 70% ಬೇಯಿಸಿ.",
+          "ಒಂದು ಪಾತ್ರೆಯಲ್ಲಿ ಚಿಕನ್ ಮತ್ತು ಅಕ್ಕಿ ಲೇಯರ್ ಮಾಡಿ.",
+          "ಕೇಸರಿ ಹಾಲು ಮತ್ತು ಹುರಿದ ಈರುಳ್ಳಿ ಸೇರಿಸಿ.",
+          "ಮುಚ್ಚಿ, ನಿಧಾನವಾದ ಉರಿಯಲ್ಲಿ 20 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+          "ರೈತದ ಜೊತೆ ಬಿಸಿ ಬಿರಿಯಾನಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_biriyani.mp4"
+      }
+    },
+    chicken_kebab: {
+      en: {
+        title: "Chicken Kebab",
+        steps: [
+          "Mix minced chicken with spices and herbs.",
+          "Shape into kebabs and insert skewers.",
+          "Grill or pan-fry until golden brown.",
+          "Serve with mint chutney."
+        ],
+        video: "videos/chicken_kebab.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಕಬಾಬ್",
+        steps: [
+          "ಕೀಮಾ ಚಿಕನ್‌ಗೆ ಮಸಾಲೆ ಮತ್ತು ಸೊಪ್ಪುಗಳನ್ನು ಸೇರಿಸಿ.",
+          "ಕಬಾಬ್ ಆಕಾರಕ್ಕೆ ಮಾಡಿಸಿ, ಸ್ಟಿಕ್ಕುಗಳಲ್ಲಿ ಇರಿಸಿ.",
+          "ಗ್ರಿಲ್ ಅಥವಾ ಪ್ಯಾನ್‌ನಲ್ಲಿ ಬಣ್ಣ ಬದಲಾದವರೆಗೆ ಬೇಯಿಸಿ.",
+          "ಪುದೀನ ಚಟ್ನಿಯೊಂದಿಗೆ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_kebab.mp4"
+      }
+    },
+    chicken_curry: {
+      en: {
+        title: "Chicken Curry",
+        steps: [
+          "Sauté onions, tomatoes, and spices.",
+          "Add chicken pieces and mix well.",
+          "Add water and simmer for 20 minutes.",
+          "Garnish with coriander and serve."
+        ],
+        video: "videos/chiken_curry.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಕರ್ರಿ",
+        steps: [
+          "ಈರುಳ್ಳಿ, ಟೊಮ್ಯಾಟೋ ಮತ್ತು ಮಸಾಲೆಗಳನ್ನು ಹುರಿಯಿರಿ.",
+          "ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಸೇರಿಸಿ ಮತ್ತು ಚೆನ್ನಾಗಿ ಮಿಶ್ರಣ ಮಾಡಿ.",
+          "ನೀರು ಸೇರಿಸಿ, 20 ನಿಮಿಷ ನಿಧಾನ ಉರಿಯಲ್ಲಿ ಬೇಯಿಸಿ.",
+          "ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪಿನಿಂದ ಅಲಂಕರಿಸಿ, ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chiken_curry.mp4"
+      }
+    },
+    chicken_KFC: {
+      en: {
+        title: "Chicken KFC",
+        steps: [
+          "Wash and clean chicken pieces thoroughly.",
+"Marinate them with salt, pepper, ginger-garlic paste, and a little lemon juice for 30 minutes.",
+"In a bowl, mix flour, cornflour, salt, pepper, red chili powder, and mixed herbs.",
+"Beat 2 eggs in another bowl.",
+"Dip the marinated chicken pieces first in the egg, then coat them well with the flour mixture.",
+"For extra crispiness, repeat the coating twice.",
+"Heat oil in a deep pan and fry the chicken on medium flame until golden brown and crispy.",
+"Remove and drain excess oil on tissue paper.",
+"Serve hot with tomato ketchup or mayonnaise."
+        ],
+        video: "videos/chicken_KFC.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ KFC",
+        steps: [
+          "ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಚೆನ್ನಾಗಿ ತೊಳೆಯಿರಿ ಮತ್ತು ಸ್ವಚ್ಛಗೊಳಿಸಿ.",
+"ಉಪ್ಪು, ಮೆಣಸಿನ ಪುಡಿ, ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಮತ್ತು ಸ್ವಲ್ಪ ನಿಂಬೆ ರಸ ಹಾಕಿ 30 ನಿಮಿಷ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+"ಒಂದು ಪಾತ್ರೆಯಲ್ಲಿ ಹಿಟ್ಟು, ಕಾರ್ನ್‌ಫ್ಲೋರ್, ಉಪ್ಪು, ಮೆಣಸಿನ ಪುಡಿ, ಕೆಂಪು ಮೆಣಸಿನ ಪುಡಿ ಮತ್ತು ಮಿಶ್ರ ಸೊಪ್ಪುಗಳನ್ನು ಸೇರಿಸಿ.",
+"ಮತ್ತೊಂದು ಪಾತ್ರೆಯಲ್ಲಿ 2 ಮೊಟ್ಟೆ ಒಡೆದು ಚೆನ್ನಾಗಿ ಬಾರಿಸಿ.",
+"ಮೆರಿನೇಟ್ ಮಾಡಿದ ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಮೊದಲು ಮೊಟ್ಟೆಯಲ್ಲಿ ಮುಳುಗಿಸಿ, ನಂತರ ಹಿಟ್ಟಿನ ಮಿಶ್ರಣದಲ್ಲಿ ಚೆನ್ನಾಗಿ ಹೊದಿಸಿ.",
+"ಹೆಚ್ಚು ಕ್ರಿಸ್ಪಿಯಾಗಿ ಬೇಕಾದರೆ, ಈ ಪ್ರಕ್ರಿಯೆಯನ್ನು ಎರಡು ಬಾರಿ ಪುನರಾವರ್ತಿಸಿ.",
+"ಆಳವಾದ ಬಾಣಲೆಯಲ್ಲಿನ ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಮಧ್ಯಮ ಉರಿಯಲ್ಲಿ ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಬಂಗಾರದ ಬಣ್ಣ ಬರುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+"tissue ಮೇಲೆ ತೆಗೆದು ಹೆಚ್ಚುವರಿ ಎಣ್ಣೆಯನ್ನು ತೆಗೆದುಹಾಕಿ.",
+"ಟೊಮ್ಯಾಟೊ ಕೆಚಪ್ ಅಥವಾ ಮೆಯೋನೈಸ್ ಜೊತೆಗೆ ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_KFC.mp4"
+      }
+    },
+    chicken_tikka: {
+      en: {
+        title: "Chicken Tikka",
+        steps: [
+          "Marinate chicken cubes with curd and tikka masala.",
+          "Rest for 2 hours.",
+          "Grill until slightly charred.",
+          "Serve with lemon and onion rings."
+        ],
+        video: "videos/chicken_tikka.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಟಿಕ್ಕಾ",
+        steps: [
+          "ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಮೊಸರು ಮತ್ತು ಟಿಕ್ಕಾ ಮಸಾಲೆಯಲ್ಲಿ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+          "2 ಗಂಟೆ ವಿಶ್ರಾಂತಿ ನೀಡಿ.",
+          "ಸ್ವಲ್ಪ ಕರಿದ ಬಣ್ಣ ಬರುವವರೆಗೆ ಗ್ರಿಲ್ ಮಾಡಿ.",
+          "ನಿಂಬೆ ಮತ್ತು ಈರುಳ್ಳಿ ರಿಂಗ್ಸ್ ಜೊತೆ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_tikka.mp4"
+      }
+    },
+    fish_curry: {
+      en: {
+        title: "Fish_curry",
+        steps: [
+          "Clean and wash the fish pieces, sprinkle a little turmeric and salt, keep aside.",
+"Heat oil in a pan, sauté onions until golden brown.",
+"Add ginger, garlic, and green chilies, fry for 2 minutes.",
+"Add tomatoes, turmeric, chili powder, coriander powder, and salt. Cook until tomatoes turn soft.",
+"Add tamarind paste and ½ cup water, bring to a boil.",
+"Add fish pieces gently, simmer for 8-10 minutes.",
+"Pour in coconut milk, simmer for 5 minutes. Do not boil vigorously.",
+"Garnish with curry leaves and serve hot with rice."
+          
+        ],
+        video: "videos/fish_curry.mp4"
+      },
+      kn: {
+        title: "Fish curry",
+        steps: [
+          "ಮೀನು ತೊಳೆದು, ಸ್ವಲ್ಪ ಅರಿಶಿನ ಪುಡಿ, ಉಪ್ಪು ಹಾಕಿ ಬೇರೆ ಬದಿಗೆ ಇಡಿ.",
+"ಪ್ಯಾನ್‌ನಲ್ಲಿ ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಈರುಳ್ಳಿ ಹಳದಿ ಬಣ್ಣಕ್ಕೆ ವರೆಗೂ ಬೇಯಿಸಿ.",
+"ಶುಂಠಿ, ಬೆಳ್ಳುಳ್ಳಿ, ಹಸಿಮೆಣಸಿನಕಾಯಿ ಸೇರಿಸಿ 2 ನಿಮಿಷಗಳ ಕಾಲ ಬೇಯಿಸಿ.",
+"ಟೊಮೇಟೊ, ಅರಿಶಿನ, ಮೆಣಸು, ಧನಿಯಾ ಪುಡಿ, ಉಪ್ಪು ಸೇರಿಸಿ ಟೊಮೇಟೊ نرمಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಹುಣಸೆಹಿಟ್ಟು ಮತ್ತು ½ ಕಪ್ ನೀರು ಸೇರಿಸಿ ಕುದಿಸಿ.",
+"ಮೀನು ತುಂಡುಗಳನ್ನು ನಿಜವಾಗಿ ಸೇರಿಸಿ 8-10 ನಿಮಿಷ ಕುದಿಸಿ.",
+"ತೆಂಗಿನ ಹಾಲು ಹಾಕಿ 5 ನಿಮಿಷ ತಗ್ಗಿಸಿ ಬೇಯಿಸಿ. ಜೋರಿ ಉರಿ ಬೇಯಿಸಬೇಡಿ.",
+"ಕರಿಬೇವು ಹಚ್ಚಿ, ಬಿಸಿ ಅನ್ನದೊಂದಿಗೆ ರುಚಿ ಮಾಡಿ."
+        ],
+        video: "videos/fish_curry.mp4"
+      }
+    },
+    fish_fry: {
+      en: {
+        title: "Fish fry",
+        steps: [
+        "Wash and pat dry the fish pieces.",
+"Mix turmeric, chili powder, coriander powder, lemon juice, and salt.",
+"Marinate the fish with this spice mix for 15-20 minutes.",
+"Heat oil in a pan.",
+"Shallow fry the fish pieces on medium heat until golden and crispy on both sides.",
+"Serve hot as a side dish or snack."
+        ],
+        video: "videos/fish_fry.mp4"
+      },
+      kn: {
+        title: "Fish fry",
+        steps: [
+          "ಮೀನು ತೊಳೆದು ಒಣಗಿಸಿ.",
+"ಅರಿಶಿನ, ಮೆಣಸು, ಧನಿಯಾ ಪುಡಿ, ಲೆಮನ್ ರಸ, ಉಪ್ಪು ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ಈ ಮಸಾಲೆಯಲ್ಲಿ ಮೀನು 15-20 ನಿಮಿಷ ಮ್ಯಾರಿನೇಟ್ ಮಾಡಿ.",
+"ಪ್ಯಾನ್‌ನಲ್ಲಿ ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ.",
+"ಮೀನು ತುಂಡುಗಳನ್ನು ಮಧ್ಯಮ ಉರಿ ಮೇಲೆ ಇಬ್ಬರೆಡೆಗೂ ಹಳದಿ ಮತ್ತು ಕ್ರಿಸ್ಪಿ ಆಗುವವರೆಗೆ ಫ್ರೈ ಮಾಡಿ.",
+"ಬಿಸಿ ಬಿಸಿ ಸೈಡ್ ಡಿಶ್ ಅಥವಾ ಸ್ನ್ಯಾಕ್ ಆಗಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/fish_fry.mp4"
+      }
+    },
+    grilled_fish: {
+      en: {
+        title: "Grilled fish ",
+        steps: [
+        "Wash and pat dry the fish pieces.",
+"Mix turmeric, chili powder, coriander powder, lemon juice, and salt.",
+"Marinate the fish with this spice mix for 15-20 minutes.",
+"Heat oil in a pan.",
+"Shallow fry the fish pieces on medium heat until golden and crispy on both sides.",
+"Serve hot as a side dish or snack."
+        ],
+        video: "videos/grilled_fish.mp4"
+        
+      },
+      kn: {
+        title: "Grilled fish",
+        steps: [
+          "ಮೀನು ತೊಳೆದು ಒಣಗಿಸಿ.",
+"ಅರಿಶಿನ, ಮೆಣಸು, ಧನಿಯಾ ಪುಡಿ, ಲೆಮನ್ ರಸ, ಉಪ್ಪು ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ಈ ಮಸಾಲೆಯಲ್ಲಿ ಮೀನು 15-20 ನಿಮಿಷ ಮ್ಯಾರಿನೇಟ್ ಮಾಡಿ.",
+"ಪ್ಯಾನ್‌ನಲ್ಲಿ ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ.",
+"ಮೀನು ತುಂಡುಗಳನ್ನು ಮಧ್ಯಮ ಉರಿ ಮೇಲೆ ಇಬ್ಬರೆಡೆಗೂ ಹಳದಿ ಮತ್ತು ಕ್ರಿಸ್ಪಿ ಆಗುವವರೆಗೆ ಫ್ರೈ ಮಾಡಿ.",
+"ಬಿಸಿ ಬಿಸಿ ಸೈಡ್ ಡಿಶ್ ಅಥವಾ ಸ್ನ್ಯಾಕ್ ಆಗಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/grilled_fish.mp4"
+      }
+    },
+    fish_biriyani: {
+      en: {
+        title: "Fish biriyani",
+        steps: [
+        "Marinate fish with turmeric, salt, and a little yogurt for 15 min.",
+"Fry sliced onions until golden.",
+"Add ginger-garlic paste, tomatoes, green chili, and biryani masala. Cook 2-3 min.",
+"Add marinated fish, cook gently for 5 min.",
+"Cook rice 70% and layer over fish.",
+"Sprinkle coriander and mint leaves.",
+"Cover tightly, cook on low heat 10-12 min (dum).",
+"Serve hot with raita."
+        ],
+        video: "videos/fish_biriyani.mp4"
+      },
+      kn: {
+        title: "Fish biriyani",
+        steps: [
+         "ಮೀನು ಹಳದಿ, ಉಪ್ಪು ಮತ್ತು ಸ್ವಲ್ಪ ಮೊಸರು ಹಾಕಿ 15 ನಿಮಿಷ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+"ಸ್ಲೈಸ್ ಮಾಡಿದ ಸೌಂದರ್ಯವನ್ನು ಬಣ್ಣ ಬದಲಾಗುವವರೆಗೆ ಹುರಿದುಕೊಳ್ಳಿ.",
+"ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್, ಟೊಮೇಟೋ, ಹಸಿರು ಮೆಣಸು, ಬಿರಿಯಾನಿ ಮಸಾಲೆ ಹಾಕಿ 2-3 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+"ಮೆರಿನೇಟ್ ಮಾಡಿದ ಮೀನು ಹಾಕಿ 5 ನಿಮಿಷ ನಿಧಾನವಾಗಿ ಬೇಯಿಸಿ.",
+"ಅಕ್ಕಿ 70% ಬೇಯಿಸಿ ಮೀನು ಮೇಲೆ ಹಚ್ಚಿ.",
+"ಕೊತ್ತಂಬರಿ ಮತ್ತು ಪುದೀನ ಎಲೆಗಳನ್ನು ಉಪ್ಪು.",
+"ಮುಚ್ಚಿ, ಕಡಿಮೆ ಜ್ವಾಲೆಯಲ್ಲಿ 10-12 ನಿಮಿಷ (ದುಮ್) ಬೇಯಿಸಿ.",
+"ಉರಿದ ರಾಯ್ತಾ ಜೊತೆಗೆ ಹೋಳಿ."
+        ],
+        video: "videos/fish_biriyani.mp4"
+      }
+    },
+   mutton_biriyani : {
+      en: {
+        title: "Mutton biriyani",
+        steps: [
+        "Marinate mutton with curd, masala, salt, and ginger-garlic paste (1 hour).",
+"Fry onions till golden brown.",
+"Add tomatoes, cook till soft.",
+"Add marinated mutton and cook till tender.",
+"Add half-cooked rice on top, sprinkle mint, coriander, and ghee.",
+"Cover and cook on low flame (dum) for 15-20 mins.",
+"Mix gently and serve hot."
+        ],
+        video: "videos/mutton_biriyani.mp4"
+      },
+      kn: {
+        title: "Mutton biriyani",
+        steps: [
+          "ಮಟನ್‌ಗೆ ಮೊಸರು, ಮಸಾಲೆ, ಉಪ್ಪು, ಶುಂಠಿ–ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಹಾಕಿ 1 ಗಂಟೆ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+"ಈರುಳ್ಳಿ ಬಂಗಾರದ ಬಣ್ಣಕ್ಕೆ ಹುರಿಯಿರಿ.",
+"ಟೊಮ್ಯಾಟೊ ಹಾಕಿ ಮೃದುವಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಮೆರಿನೇಟ್ ಮಾಡಿದ ಮಟನ್ ಹಾಕಿ ಸೊಪ್ಪಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಅರೆ ಬೇಯಿಸಿದ ಅಕ್ಕಿ ಹಾಕಿ, ಪುದೀನಾ, ಕೊತ್ತಂಬರಿ, ತುಪ್ಪ ಹಾಕಿ.",
+"ಮುಚ್ಚಿ ಕಡಿಮೆ ಉರಿಯಲ್ಲಿ 15-20 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+"ಚೆನ್ನಾಗಿ ಮಿಕ್ಸ್ ಮಾಡಿ ಬಿಸಿ ಬಿಸಿ ಬಿರಿಯಾನಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/mutton_biriyani.mp4"
+      }
+    },
+    mutton_korma: {
+      en: {
+        title: "Mutton korma",
+        steps:[
+       "Fry onions in ghee till brown, grind to paste.",
+"Add ginger-garlic, mutton, curd, and masalas.",
+"Add cashew paste, mix well.",
+"Add water and cook till soft.",
+"Garnish with fried onions and coriander."
+        ],
+        video: "videos/mutton_korma.mp4"
+      },
+      kn: {
+        title: "Mutton korma",
+        steps: [
+         "ತುಪ್ಪದಲ್ಲಿ ಈರುಳ್ಳಿ ಹುರಿದು ಪೇಸ್ಟ್ ಮಾಡಿ.",
+"ಶುಂಠಿ–ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್, ಮಟನ್, ಮೊಸರು, ಮಸಾಲೆ ಸೇರಿಸಿ.",
+"ಗೋಡಂಬಿ ಪೇಸ್ಟ್ ಹಾಕಿ ಚೆನ್ನಾಗಿ ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ನೀರು ಹಾಕಿ ಮಟನ್ ಸೊಪ್ಪಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಹುರಿದ ಈರುಳ್ಳಿ, ಕೊತ್ತಂಬರಿ ಹಾಕಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/mutton_korma.mp4"
+      }
+    },
+    mutton_curry: {
+      en: {
+        title: "Mutton curry",
+        steps: [
+       "Heat oil, fry onions till brown.",
+"Add ginger-garlic paste, tomatoes, and cook.",
+"Add spices and salt.",
+"Add mutton and water.",
+"Pressure cook till soft (4-5 whistles).",
+"Garnish with coriander and serve."
+        ],
+        video: "videos/mutton_curry.mp4"
+      },
+      kn: {
+        title: "Mutton curry",
+        steps: [
+         "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ ಈರುಳ್ಳಿ ಬಂಗಾರದ ಬಣ್ಣಕ್ಕೆ ಹುರಿಯಿರಿ.",
+"ಶುಂಠಿ–ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್, ಟೊಮ್ಯಾಟೊ ಹಾಕಿ ಬೇಯಿಸಿ.",
+"ಎಲ್ಲಾ ಮಸಾಲೆ ಪುಡಿಗಳು ಹಾಗೂ ಉಪ್ಪು ಹಾಕಿ.",
+"ಮಟನ್ ಹಾಗೂ ನೀರು ಸೇರಿಸಿ.",
+"ಪ್ರೆಶರ್ ಕುಕ್ಕರ್‌ನಲ್ಲಿ 4-5 ಸೀಟು ಬೇಯಿಸಿ.",
+"ಕೊತ್ತಂಬರಿ ಹಾಕಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/mutton_curry.mp4"
+      }
+    },
+    mutton_rogan_josh: {
+      en: {
+        title: "Mutton Rogan Josh",
+        steps: [
+        "Heat oil, fry onions.",
+"Add ginger-garlic paste and mutton.",
+"Add curd, chili, fennel powder, and garam masala.",
+"Add little water and cook till mutton is soft.",
+"Serve hot with rice or roti."
+        ],
+        video: "videos/Mutton_Rogan_Josh.mp4"
+      },
+      kn: {
+        title: "Mutton Rogan Josh",
+        steps: [
+         "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ ಈರುಳ್ಳಿ ಹುರಿಯಿರಿ.",
+"ಶುಂಠಿ–ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಮತ್ತು ಮಟನ್ ಹಾಕಿ.",
+"ಮೊಸರು, ಮೆಣಸಿನ ಪುಡಿ, ಸೋಂಪು ಪುಡಿ, ಗರಂ ಮಸಾಲೆ ಹಾಕಿ.",
+"ಸ್ವಲ್ಪ ನೀರು ಹಾಕಿ ಮಟನ್ ಸೊಪ್ಪಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಬಿಸಿ ಬಿಸಿ ಅನ್ನ ಅಥವಾ ರೊಟ್ಟಿಯ ಜೊತೆ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/Mutton_Rogan_Josh.mp4"
+      }
+    },
+   prawn_curry : {
+      en: {
+        title: "Prawn curry",
+        steps: [
+        "Heat oil and fry onion till golden.",
+"Add ginger-garlic paste and tomatoes.",
+"Add chili, turmeric, and salt.",
+"Add prawns and cook for 3 minutes.",
+"Pour coconut milk and simmer 5 more minutes.",
+"Garnish with curry leaves."
+        ],
+        video: "videos/prawn_curry.mp4"
+      },
+      kn: {
+        title: "Prawn curry",
+        steps: [
+         "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ ಈರುಳ್ಳಿ ಬಣ್ಣ ಬದಲಾದರೆ ಫ್ರೈ ಮಾಡಿ.",
+"ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಹಾಗೂ ಟೊಮ್ಯಾಟೋ ಹಾಕಿ.",
+"ಮೆಣಸಿನ ಪುಡಿ, ಅರಿಶಿನ, ಉಪ್ಪು ಸೇರಿಸಿ.",
+"ಪ್ರಾನ್ ಹಾಕಿ 3 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+"ತೆಂಗಿನ ಹಾಲು ಹಾಕಿ 5 ನಿಮಿಷ ಹುರಿಯಿರಿ.",
+"ಕರಿಬೇವು ಹಾಕಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/prawn_curry.mp4"
+      }
+    },
+   butter_garlic_prawn : {
+      en: {
+        title: "Butter garlic prawn",
+        steps: [
+       "Clean and wash the prawns.",
+"Heat butter in a pan.",
+"Add chopped garlic and sauté until golden.",
+"Add prawns, salt, and pepper.",
+"Cook for 3-4 minutes till prawns turn pink.",
+"Add lemon juice and garnish with coriander."
+        ],
+        video: "videos/butter_garlic_prawn.mp4"
+      },
+      kn: {
+        title: "Butter garlic prawn",
+        steps: [
+         "ಪ್ರಾನ್ ಸ್ವಚ್ಛವಾಗಿ ತೊಳೆಯಿರಿ.",
+"ಪ್ಯಾನಿನಲ್ಲಿ ಬೆಣ್ಣೆ ಹಾಕಿ ಬಿಸಿ ಮಾಡಿ.",
+"ಬೆಳ್ಳುಳ್ಳಿ ಹಾಕಿ ಬಣ್ಣ ಬದಲಾದರೆ ಸಾಟ್ ಮಾಡಿ.",
+"ಪ್ರಾನ್, ಉಪ್ಪು, ಮೆಣಸು ಹಾಕಿ ಬೇಯಿಸಿ.",
+"3-4 ನಿಮಿಷ ಬೇಯಿಸಿದರೆ ಸಾಕು.",
+"ನಿಂಬೆರಸ ಹಾಗೂ ಕೊತ್ತಂಬರಿ ಹಾಕಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/butter_garlic_prawn.mp4"
+      }
+    },
+
+    prawn_masala: {
+      en: {
+        title: "Prawn masala",
+        steps: [
+      "Heat oil and fry onion till soft.",
+"Add ginger-garlic paste and tomato.",
+"Add all masalas and salt.",
+"Add prawns and little water.",
+"Cook 5-6 minutes till thick.",
+"Garnish with coriander."
+        ],
+        video: "videos/prawn_masala.mp4"
+      },
+      kn: {
+        title: "Prawn masala",
+        steps: [
+        "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ ಈರುಳ್ಳಿ ಹಾಕಿ ಫ್ರೈ ಮಾಡಿ.",
+"ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಹಾಗೂ ಟೊಮ್ಯಾಟೋ ಸೇರಿಸಿ.",
+"ಎಲ್ಲ ಮಸಾಲೆ ಹಾಗೂ ಉಪ್ಪು ಹಾಕಿ.",
+"ಪ್ರಾನ್ ಹಾಗೂ ಸ್ವಲ್ಪ ನೀರು ಹಾಕಿ ಬೇಯಿಸಿ.",
+"5-6 ನಿಮಿಷ ಬೇಯಿಸಿದರೆ ಮಸಾಲಾ ಗಟ್ಟಿ ಆಗುತ್ತದೆ.",
+"ಕೊತ್ತಂಬರಿ ಹಾಕಿ ಸರ್ವ್ ಮಾಡಿ. "
+],
+        video: "videos/prawn_masala.mp4"
+      }
+    },
+     prawn_fried_rice: {
+      en: {
+        title: "Prawn fried rice",
+        steps: [
+       "Heat oil in a pan.",
+"Add garlic and onion — sauté.",
+"Add prawns and fry till cooked.",
+"Add beaten egg (optional) and scramble.",
+"Add rice, soy sauce, and pepper.",
+"Mix well and serve hot."
+        ],
+        video: "videos/prawn_fried_rice.mp4"
+      },
+      kn: {
+        title: "Prawn fried rice",
+        steps: [
+          "ಪ್ಯಾನಿನಲ್ಲಿ ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ.",
+"ಬೆಳ್ಳುಳ್ಳಿ ಹಾಗೂ ಈರುಳ್ಳಿ ಹಾಕಿ ಫ್ರೈ ಮಾಡಿ.",
+"ಪ್ರಾನ್ ಹಾಕಿ ಬೇಯಿಸಿ.",
+"ಮೊಟ್ಟೆ ಹಾಕಿ ಸ್ಕ್ರಾಂಬಲ್ ಮಾಡಿ (ಐಚ್ಛಿಕ).",
+"ಅನ್ನ, ಸೋಯಾ ಸಾಸ್, ಮೆಣಸು ಹಾಕಿ ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/prawn_fried_rice.mp4"
+      }
+    },
+     egg_fried_rice: {
+      en: {
+        title: "Egg fried rice",
+        steps: [
+       "Heat oil and scramble eggs. Keep aside.",
+"In same pan, sauté onion and veggies.",
+"Add rice, soy sauce, salt, and pepper.",
+"Mix well and add scrambled eggs.",
+"Stir fry for 2 mins and serve hot."
+        ],
+        video: "videos/egg_fried_rice.mp4"
+      },
+      kn: {
+        title: "Egg fried rice",
+        steps: [
+         "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಮೊಟ್ಟೆ ಒಡೆದು ಮಿಶ್ರಣ ಮಾಡಿ ಬೇಯಿಸಿ. ಬದಿಗೆ ಇಡಿ.",
+"ಅದೇ ಪಾತ್ರೆಯಲ್ಲಿ ಈರುಳ್ಳಿ ಮತ್ತು ತರಕಾರಿಗಳನ್ನು ಹುರಿಯಿರಿ.",
+"ಅನ್ನ, ಸಾಯ್ ಸಾಸ್, ಉಪ್ಪು, ಮೆಣಸು ಸೇರಿಸಿ.",
+"ಚೆನ್ನಾಗಿ ಕಲಸಿ, ಮೊಟ್ಟೆ ಸೇರಿಸಿ.",
+"2 ನಿಮಿಷ ಹುರಿದು ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+ ],
+        video: "videos/egg_fried_rice.mp4"
+      }
+    },
+     egg_curry: {
+      en: {
+        title: "Egg curry",
+        steps: [
+      "Heat oil, fry onion till brown.",
+"Add ginger-garlic paste and tomatoes.",
+"Cook till soft and add spices.",
+"Add water and let it boil.",
+"Drop in boiled eggs and cook for 5 mins.",
+"Serve hot with chapati or rice."
+        ],
+        video: "videos/egg_curry.mp4"
+      },
+      kn: {
+        title: "Egg curry",
+        steps: [
+          "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಈರುಳ್ಳಿ ಕರಿಬಣ್ಣ ಬರುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+"ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಮತ್ತು ಟೊಮೇಟೊ ಸೇರಿಸಿ.",
+"ಮೃದುವಾಗುವವರೆಗೆ ಬೇಯಿಸಿ, ಮಸಾಲೆ ಪುಡಿಗಳನ್ನು ಸೇರಿಸಿ.",
+"ನೀರು ಹಾಕಿ ಕುದಿಸಿ.",
+"ಉಡಿದ ಮೊಟ್ಟೆಗಳನ್ನು ಹಾಕಿ 5 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+"ಚಪಾತಿ ಅಥವಾ ಅನ್ನದ ಜೊತೆ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/egg_curry.mp4"
+      }
+    },
+     egg_biriyani: {
+      en: {
+        title: "Egg biriyani",
+        steps: [
+       "Boil eggs and keep aside.",
+"Heat oil, fry onions till golden.",
+"Add tomatoes and cook till soft.",
+"Add spices and mix well.",
+"Add cooked rice and mix gently.",
+"Place boiled eggs on top, cover for 5 mins.",
+"Serve hot with raita.",
+        ],
+        video: "videos/egg_biriyani.mp4"
+      },
+      kn: {
+        title: "Egg biriyani",
+        steps: [
+          "ಮೊಟ್ಟೆಗಳನ್ನು ಉಡಿ, ಬದಿಗೆ ಇಡಿ.",
+"ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಈರುಳ್ಳಿ ಕರಿಬಣ್ಣ ಬರುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+"ಟೊಮೇಟೊ ಸೇರಿಸಿ ಮೃದುವಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಮಸಾಲೆ ಪುಡಿಗಳನ್ನು ಸೇರಿಸಿ ಕಲಸಿ.",
+"ಅಕ್ಕಿ ಸೇರಿಸಿ ಸವಿಯಾಗಿ ಮಿಶ್ರಣ ಮಾಡಿ.",
+"ಮೊಟ್ಟೆಗಳನ್ನು ಮೇಲಿಟ್ಟು ಮುಚ್ಚಿ 5 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+"ರೈತ ಜೊತೆಗೆ ಬಿಸಿ ಬಿರಿಯಾನಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/egg_biriyani.mp4"
+      }
+    },
+     egg_poach_curry: {
+      en: {
+        title: "Egg poach curry",
+        steps: [
+       "Heat oil in a pan and fry onion till golden.",
+"Add ginger-garlic paste and tomatoes, cook till soft.",
+"Add turmeric, chilli powder, garam masala, and salt.",
+"Pour 1 cup of water and let it boil.",
+"Crack eggs directly into the curry (do not stir).",
+"Cover and cook on low flame for 5-6 minutes.",
+"Serve hot with chapati or rice."
+        ],
+        video: "videos/egg_poach .mp4"
+      },
+      kn: {
+        title: "Egg pach curry",
+        steps: [
+          "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಈರುಳ್ಳಿ ಬಂಗಾರ ಬಣ್ಣ ಬರುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+"ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಮತ್ತು ಟೊಮೇಟೊ ಸೇರಿಸಿ ಮೃದುವಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಅರಿಶಿನ, ಮೆಣಸಿನ ಪುಡಿ, ಗರಂ ಮಸಾಲಾ, ಉಪ್ಪು ಸೇರಿಸಿ.",
+ "ಕಪ್ ನೀರು ಸೇರಿಸಿ ಕುದಿಸಿ.",
+"ಕುದಿಯುವ ಕರ್ರಿಯೊಳಗೆ ಮೊಟ್ಟೆಗಳನ್ನು ಒಡೆದು ಹಾಕಿ (ಹುಡಿ ಬೇಡ).",
+"ಮುಚ್ಚಿ, ಕಡಿಮೆ ಉರಿಯಲ್ಲಿ 5-6 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+"ಬಿಸಿ ಬಿಸಿ ಚಪಾತಿ ಅಥವಾ ಅನ್ನದ ಜೊತೆ ಸರ್ವ್ ಮಾಡಿ."
+  ],
+        video: "videos/egg_poach .mp4"
+      }
+    },
+     egg_bhurji: {
+      en: {
+        title: "Egg bhurji",
+        steps: [
+       "Heat oil in a pan.",
+"Add onion and green chilli — fry till soft.",
+"Add tomato and spices — cook till mushy.",
+"Beat eggs and pour into the pan.",
+"Stir continuously till eggs are cooked.",
+"Serve hot with roti or bread.",
+        ],
+        video: "videos/egg_bhurji.mp4"
+      },
+      kn: {
+        title: "Egg bhurji",
+        steps: [
+          "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ.",
+"ಈರುಳ್ಳಿ ಮತ್ತು ಹಸಿಮೆಣಸು ಹಾಕಿ ಮೃದುವಾಗುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+"ಟೊಮೇಟೊ ಮತ್ತು ಮಸಾಲೆ ಸೇರಿಸಿ ಮೃದುವಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಮೊಟ್ಟೆ ಒಡೆದು ಪಾತ್ರೆಗೆ ಸುರಿಸಿ.",
+"ಸತತವಾಗಿ ಕಲಸಿ ಮೊಟ್ಟೆ ಬೇಯುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+"ರೊಟ್ಟಿ ಅಥವಾ ಬ್ರೆಡ್ ಜೊತೆ ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+ ],
+        video: "videos/egg_bhurji.mp4"
+      }
+    },
+     
+};
+
+  function renderRecipe() {
+    const lang = isEnglish ? "en" : "kn";
+    const r = recipes[recipeName][lang];
+    steps.innerHTML = `<h2>${r.title}</h2><ol>${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>`;
+    video.src = r.video;
+  }
+
+  function toggleLanguage() {
+    isEnglish = !isEnglish;
+    renderRecipe();
+  }
+
+  function goHome() {
+    window.location.href = "meat.html";
+  }
+
+  
+
+  renderRecipe();
+</script>
+
+</body>
+</html>

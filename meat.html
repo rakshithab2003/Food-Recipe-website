@@ -1,0 +1,241 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Non-Veg Recipes</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Recipe Finder</h1>
+        <input type="text" id="searchBar" placeholder="Search recipes...">
+        <div id="searchResult" class="search-result"></div>
+        <div id="recipeCards" class="cards-container"></div>
+    </div>
+    <button onclick="window.location.href='menu.html'">Back to Home</button>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
+        button {
+            padding: 12px 25px;
+            position: fixed;
+            background-color: #00bcd4;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #333;
+            z-index: 10;
+            right: 40px;
+            top: 40px;
+            border:10px 15px;
+        }
+        button:hover {
+            background-color: #008ba3;
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        #searchBar {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px 15px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        .search-result {
+            margin-top: 10px;
+        }
+
+        .search-option {
+            display: inline-block;
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 12px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .search-option:hover {
+            background-color: #45a049;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 30%;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .card-content h3 {
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .view-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            width:95px;
+            margin: 10px auto 0;
+        }
+
+        .view-btn:hover {
+            background-color: #45a049;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        @media(max-width: 900px) {
+            .card {
+                width: 45%;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .card {
+                width: 90%;
+            }
+        }
+    </style>
+    </head>
+
+    <script>
+        const searchBar = document.getElementById('searchBar');
+        const searchResult = document.getElementById('searchResult');
+        const recipeCards = document.getElementById('recipeCards');
+ 
+        const recipesData = { 
+            chicken: [
+                { title: "Butter Chicken", img: "Butter Chicken Recipe_ That Will Have Your Taste Buds Dancing!.jpeg" },
+                { title: "Chicken Biryani", img: "Flavorful Chicken Biryani with Spiced Rice and Aromatic Herbs - Recipe By Me.jpeg" },
+                { title: "Chicken Kebab", img: "Fried Chicken Kebab (Version 2) - Savory&SweetFood.jpeg" },
+                { title: "Chicken Tikka", img: "Air Fryer Chicken Tikka_ 5 Reasons You'll Love It.jpeg" },
+                { title: "Chicken Curry", img: "Chicken Chettinad Curry.jpeg" },
+                { title: "Chicken KFC", img: "Chicken Fried Chicken Recipe (1).jpeg" },
+            ],
+            mutton: [
+                { title: "Mutton Curry", img: "Motton curry.jpeg" },
+                { title: "Mutton Biryani", img: "Mutton Biryani .jpeg" },
+                { title: "Mutton Rogan Josh", img: "Mutton Rogan Josh .jpeg" },
+                { title: "Mutton Korma", img: "mutton korma.jpeg" },
+            ],
+            fish: [
+                { title: "Fish Curry", img: "fish curry recipe.jpeg" },
+                { title: "Fish Fry", img: "East Indian Fish Fry.jpeg" },
+                { title: "Grilled Fish", img: "Grilled Fish Recipe.jpeg" },
+                { title: "Fish Biryani", img: "fish biryani .jpeg" },
+            ],
+            prawns: [
+                { title: "Prawn Curry", img: "Prawn Curry .jpeg" },
+                { title: "Butter Garlic Prawn", img: "Prawn .jpeg" },
+                { title: "Prawn Fried Rice", img: "Shrimp Fried Rice prawn.jpeg" },
+                { title: "Prawn Masala", img: "prawn ghee roast.jpeg" },
+            ],
+            eggs: [
+                { title: "Egg Curry", img: "Kerala Style Egg Curry (Mutta Curry).jpeg" },
+                { title: "Egg Fried Rice", img: "Egg Fried Rice.jpeg" },
+                { title: "Egg Biryani", img: "Instant Pot Egg Biryani.jpeg" },
+                { title: "Egg poach curry", img: "egg poach curry.jpeg" },
+                 { title: "Egg bhurji", img: "Egg Bhurji.jpeg" },
+            ]
+        };
+
+        searchBar.addEventListener('input', () => {
+            const query = searchBar.value.toLowerCase();
+            searchResult.innerHTML = '';
+            recipeCards.innerHTML = '';
+
+            for (let ingredient in recipesData) {
+                if (ingredient.includes(query)) {
+                    const option = document.createElement('div');
+                    option.classList.add('search-option');
+                    option.textContent = ingredient.charAt(0).toUpperCase() + ingredient.slice(1);
+                    option.addEventListener('click', () => showRecipes(ingredient));
+                    searchResult.appendChild(option);
+                }
+            }
+
+            // Optional: show "No results found"
+            if (query && searchResult.innerHTML === '') {
+                searchResult.innerHTML = '<p>No results found.</p>';
+            }
+        });
+
+        function showRecipes(ingredient) {
+            recipeCards.innerHTML = '';
+            searchResult.innerHTML = '';
+            recipesData[ingredient].forEach(recipe => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                const recipeKey = recipe.title.toLowerCase().replace(/ /g,"_");
+                card.innerHTML = `
+                    <img src="${recipe.img}" alt="${recipe.title}">
+                    <div class="card-content">
+                        <h3>${recipe.title}</h3>
+                       <button class="view-btn" onclick="viewRecipe('${recipe.title}')">View Recipe</button>
+ 
+                    </div>
+                `;
+                recipeCards.appendChild(card);
+            });
+        }
+
+        function viewRecipe(recipeName) {
+  const formattedName = recipeName.toLowerCase().replace(/ /g, "_");
+  window.location.href = `non veg.html?name=${formattedName}`;
+}
+
+    </script>
+</body>
+</html>

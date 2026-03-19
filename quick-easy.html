@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Details</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    background-color: #f8f9fa;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .top-buttons {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 15px;
+    z-index: 100;
+  }
+
+  .top-buttons button {
+    background-color: #00bcd4;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .top-buttons button:hover {
+    background-color: #0097a7;
+  }
+.recipe-container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .steps {
+    background-image: url("download (2).jpeg");
+    background-size: cover;
+    background-position:center ;
+    flex: 1.3;
+    padding: 80px;
+    color:#222;
+    overflow-y: auto;
+    position: relative;
+    
+  }
+  .steps::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 0;
+}
+
+  .steps h2 {
+    margin-top: 100px;
+    font-size: 32px;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+
+  .steps ol {
+    font-size: 18px;
+    line-height: 2.3;
+    position: relative;
+    z-index: 1;
+  }
+
+  .video-section {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  video {
+    width: 70%;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+<div class="top-buttons">
+  <button onclick="goHome()">🏠 Home</button>
+  <button onclick="toggleLanguage()">🌐 Language</button>
+</div>
+
+<div class="recipe-container">
+  <div class="steps" id="steps"></div>
+  <div class="video-section">
+    <video id="recipeVideo" controls></video>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const recipeName = urlParams.get("name");
+  const heart = document.getElementById("heart");
+  const steps = document.getElementById("steps");
+  const video = document.getElementById("recipeVideo");
+  let isEnglish = true;
+
+  const recipes = {
+    tomato_rice: {
+      en: {
+        title: "Tomato rice",
+        steps: [
+         "Heat oil, add mustard seeds, curry leaves, onion, and fry.",
+"Add chopped tomatoes, salt, chili powder, turmeric, and cook till soft.",
+"Add cooked rice, mix well, and serve hot."
+],
+     video: "videos/tomato_rice.mp4"
+      },
+      kn: {
+        title: "ಟೊಮೇಟೋ ರೈಸ್",
+        steps: [
+         "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಸಾಸಿವೆ, ಕರಿಬೇವು, ಈರುಳ್ಳಿ ಹಾಕಿ ಕರಿಯಿರಿ.",
+"ಟೊಮೇಟೋ, ಉಪ್ಪು, ಮೆಣಸಿನಪುಡಿ, ಅರಿಶಿಣ ಹಾಕಿ ಬೇಯಿಸಿ.",
+"ಬೇಯಿಸಿದ ಅನ್ನ ಸೇರಿಸಿ ಚೆನ್ನಾಗಿ ಕಲಸಿ ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+      ],
+        video: "videos/tomato_rice.mp4"
+      }
+    },
+   lemon_rice: {
+      en: {
+        title: "Lemon rice",
+        steps: [
+         "Heat oil, add mustard, curry leaves, peanuts, and green chilies.",
+"Add turmeric and salt, then mix cooked rice.",
+"Add lemon juice, mix well, and serve."
+        ],
+        video: "videos/lemon_rice.mp4"
+      },
+      kn: {
+        title: "ನಿಂಬೆ ರೈಸ್",
+        steps: [
+         "ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಸಾಸಿವೆ, ಕರಿಬೇವು, ಶೇಂಗಾ, ಹಸಿಮೆಣಸು ಹಾಕಿ.",
+"ಅರಿಶಿಣ, ಉಪ್ಪು ಹಾಕಿ, ಅನ್ನ ಸೇರಿಸಿ ಕಲಸಿ.",
+"ನಿಂಬೆ ರಸ ಹಾಕಿ ಚೆನ್ನಾಗಿ ಮಿಕ್ಸ್ ಮಾಡಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/lemon_rice.mp4"
+      }
+    },
+    kanda_poha: {
+      en: {
+        title: "Kanda poha",
+        steps: [
+         "Wash poha and keep aside.",
+"Heat oil, add mustard, curry leaves, onion, green chili, turmeric, salt.",
+"Add poha, mix gently, cook for 2 mins, and serve with lemon."
+        ],
+        video: "videos/kanda_poha.mp4"
+      },
+      kn: {
+        title: "ಈರುಳ್ಳಿ ಅವಲಕ್ಕಿ",
+        steps: [
+       "ಅವಲಕ್ಕಿ ತೊಳೆದು ಪಕ್ಕಕ್ಕೆ ಇಡಿ.",
+"ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಸಾಸಿವೆ, ಕರಿಬೇವು, ಈರುಳ್ಳಿ, ಹಸಿಮೆಣಸು, ಅರಿಶಿಣ, ಉಪ್ಪು ಹಾಕಿ ಕರಿಯಿರಿ.",
+"ಅವಲಕ್ಕಿ ಸೇರಿಸಿ ಮಿಶ್ರಣ ಮಾಡಿ 2 ನಿಮಿಷ ಬೇಯಿಸಿ, ನಿಂಬೆ ರಸ ಹಾಕಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/kanda_poha.mp4"
+      }
+    },
+    upma: {
+      en: {
+        title: "Upma",
+        steps: [
+        "Roast rava lightly and keep aside.",
+"In oil, fry mustard, curry leaves, onion, and green chili.",
+"Add water and salt, bring to boil, add rava slowly, stir till cooked."
+        ],
+        video: "videos/upma.mp4"
+      },
+      kn: {
+        title: "ಉಪ್ಮಾ",
+        steps: [
+        "ರವೆ ಸ್ವಲ್ಪ ಬಾಡಿಸಿ ಪಕ್ಕಕ್ಕೆ ಇಡಿ.",
+"ಎಣ್ಣೆಯಲ್ಲಿ ಸಾಸಿವೆ, ಕರಿಬೇವು, ಈರುಳ್ಳಿ, ಹಸಿಮೆಣಸು ಹಾಕಿ ಕರಿಯಿರಿ.",
+"ನೀರು, ಉಪ್ಪು ಹಾಕಿ ಕುದಿಸಿ, ರವೆ ಹಾಕಿ ಮಿಶ್ರಣ ಮಾಡಿ ಬೇಯಿಸಿ."
+        ],
+        video: "videos/upma.mp4"
+      }
+    },
+   matar_pulao : {
+      en: {
+        title: "Matar pulao",
+        steps: [
+        "Heat ghee, fry onion, ginger-garlic paste, and whole spices.",
+"Add green peas, rice, salt, and water.",
+"Cook till rice is done and serve hot."
+        ],
+        video: "videos/matar_pulao.mp4"
+      },
+      kn: {
+        title: "ಬಟಾಣಿ ಪುಲಾವ್",
+        steps: [
+        "ತುಪ್ಪ ಬಿಸಿ ಮಾಡಿ, ಈರುಳ್ಳಿ, ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಮತ್ತು ಸುವಾಸನೆ ಮಸಾಲೆ ಹಾಕಿ ಕರಿಯಿರಿ.",
+"ಹಸಿರು ಬಟಾಣಿ, ಅಕ್ಕಿ, ಉಪ್ಪು, ನೀರು ಹಾಕಿ.",
+"ಅನ್ನ ಬೇಯಿದ ಮೇಲೆ ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/matar_pulao.mp4"
+      }
+    },
+  noodles: {
+      en: {
+        title: "Noodles", 
+        steps: [
+         "Boil noodles and keep aside.",
+"Heat oil, add onion, capsicum, carrot, and fry.",
+"Add sauces, salt, pepper, and noodles. Mix well."
+        ],
+        video: "videos/noodles.mp4"
+      },
+      kn: {
+        title: "ನೂಡಲ್ಸ್",
+        steps: [
+         "ನೂಡಲ್ಸ್ ಬೇಯಿಸಿ ಪಕ್ಕಕ್ಕೆ ಇಡಿ.",
+"ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಈರುಳ್ಳಿ, ಕ್ಯಾಪ್ಸಿಕಂ, ಕ್ಯಾರೆಟ್ ಹಾಕಿ ಕರಿಯಿರಿ.",
+"ಸಾಸ್, ಉಪ್ಪು, ಮೆಣಸು ಹಾಕಿ ನೂಡಲ್ಸ್ ಸೇರಿಸಿ ಚೆನ್ನಾಗಿ ಕಲಸಿ."
+        ],
+        video: "videos/noodles.mp4"
+      }
+    },
+    pasta: {
+      en: {
+        title: "Pasta",
+        steps: [
+          "Boil pasta and drain water.",
+"In a pan, heat butter, add garlic, onion, and tomato sauce.",
+"Add pasta, salt, and mix well."
+            ],
+        video: "videos/pasta.mp4"
+      },
+      kn: {
+        title: "ಪಾಸ್ತಾ",
+        steps: [
+         "ಪಾಸ್ತಾ ಬೇಯಿಸಿ ನೀರು ತೆಗೆದು ಇಡಿ.",
+"ಬೆಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಬೆಳ್ಳುಳ್ಳಿ, ಈರುಳ್ಳಿ, ಟೊಮೇಟೋ ಸಾಸ್ ಹಾಕಿ ಕರಿಯಿರಿ.",
+"ಪಾಸ್ತಾ, ಉಪ್ಪು ಹಾಕಿ ಮಿಶ್ರಣ ಮಾಡಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/pasta.mp4"
+      }
+    },
+   semiya_upma : {
+      en: {
+        title: "Semiya upma ",
+        steps: [
+       "Roast semiya and keep aside.",
+"Heat oil, add mustard, curry leaves, onion, green chili.",
+"Add water, salt, semiya, and cook till soft."
+        ],
+        video: "videos/semiya.mp4"
+      },
+      kn: {
+        title: "ಶಾವಿಗೆ ಉಪ್ಮಾ",
+        steps: [
+        "ಶಾವಿಗೆ ಸ್ವಲ್ಪ ಬಾಡಿಸಿ ಪಕ್ಕಕ್ಕೆ ಇಡಿ.",
+"ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಸಾಸಿವೆ, ಕರಿಬೇವು, ಈರುಳ್ಳಿ, ಹಸಿಮೆಣಸು ಹಾಕಿ.",
+"ನೀರು, ಉಪ್ಪು, ಶಾವಿಗೆ ಹಾಕಿ ಬೇಯಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/semiya.mp4"
+      }
+    },
+};
+function renderRecipe() {
+    const lang = isEnglish ? "en" : "kn";
+    const r = recipes[recipeName][lang];
+    steps.innerHTML = `<h2>${r.title}</h2><ol>${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>`;
+    video.src = r.video;
+  }
+function toggleLanguage() {
+    isEnglish = !isEnglish;
+    renderRecipe();
+  }
+ function goHome() {
+    window.location.href = "quick.html";
+  }
+  renderRecipe();
+</script>
+
+</body>
+</html>

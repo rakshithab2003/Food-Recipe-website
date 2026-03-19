@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CuisineCraft Dropdown</title>
+  
+</head>
+<body>
+    <header>
+         <h1 class="logo">CuisineCraft</h1>
+    </header>
+    <div class="hero">
+  <div class="dropdown">
+    <div class="select">
+      <span class="selected">Select your option</span>
+      <div class="caret"></div>
+    </div>
+    <ul class="menu">
+      <li data-link="vegetables.html">Vegetables🥦</li>
+      <li data-link="meat.html">Meat & seafood🍗</li>
+      <li data-link="quick.html">quick and Easy Recipes</li>
+      <li data-link="baking.html">Baking Ingredients🎂</li>
+      <li data-link="snacks.html">Snacks recipes </li>
+    </ul>
+  </div>
+  </div>
+<button onclick="window.location.href='recipe.html'">back to home</button>
+  <style>
+    body {
+      
+  display: flex;
+  height: 100vh;
+  align-items: center;
+  background: #f4f6fb;
+  font-family: "Poppins", sans-serif;
+  justify-content: center;
+
+}
+.hero{
+  
+    background-image: url('Table.jpeg');
+background-position: center;
+height: 100vh;display: flex;
+width: 100vh;
+justify-content: center;
+align-items: center;
+position:absolute;
+text-align: center;
+color: white;
+background-size: cover ;
+top: 0;
+
+}
+h1{
+       font-size: 43px;
+       margin: 0;
+        color: #00bcd4;
+    }
+ header{
+            background-color:#f9f3e6;
+            padding:20px;
+            display: flex;
+            justify-content: center;
+            align-items:center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position:fixed;
+            top: 0;
+            width: 100%;
+left: 0;
+z-index: 1000;
+ }
+
+.dropdown {
+  position: relative;
+  width: 280px;
+  user-select: none; 
+  margin-top: 5vh;
+  left:50px
+}
+
+.select {
+  background: #fff;
+  color: #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: 0.3s ease;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+  
+}
+
+.select:hover {
+  border-color: #6c63ff;
+  box-shadow: 0 2px 8px rgba(108,99,255,0.3);
+}
+
+.caret {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid #333;
+  transition: 0.3s;
+}
+
+.select.active .caret {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  width: 100%;top: 110%;
+  background: #fff;
+  border-radius: 10px;
+  margin-top: 8px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  display: none;
+  list-style: none;
+  padding: 10px 0;
+  z-index: 10;
+  overflow: hidden;
+  animation: fadeIn 03s ease;
+  color: #333;
+}
+@keyframes fadeIn{
+    from{opacity: 0;transform: translateY(-5px);}
+    to {opacity: 1;transform: translateY(0);}
+}
+
+.menu li {
+  padding: 10px 15px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  font-size: 15px;
+}
+
+.menu li:hover {
+  background: #f0f0f0;
+}
+
+.menu.show {
+  display:block;
+}
+button {
+    padding: 12px 25px;
+    position: relative;
+    border: 10px 15px;
+    background-color: #00bcd4;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+transition: 0.3s;
+color:white;
+z-index: 10;
+left:290px;
+top: 240px;
+
+}
+button:hover{
+    background-color: #008ba3;
+    transform: scale(1.05);
+}
+  </style>
+  </body>
+<script>
+   const select = document.querySelector('.select');
+const caret = document.querySelector('.caret');
+const menu = document.querySelector('.menu');
+const options = document.querySelectorAll('.menu li');
+const selected = document.querySelector('.selected');
+
+select.addEventListener('click', () => {
+  select.classList.toggle('active');
+  menu.classList.toggle('show');
+});
+
+options.forEach(option => {
+  option.addEventListener('click', () => {
+    selected.innerText = option.innerText;
+    select.classList.remove('active');
+    menu.classList.remove('show');
+
+    // ✅ Redirect to the corresponding page
+    const link = option.getAttribute('data-link');
+    if (link) {
+      window.location.href = link;
+    }
+  });
+}); 
+</script>
+
+</html>

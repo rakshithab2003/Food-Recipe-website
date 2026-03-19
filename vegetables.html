@@ -1,0 +1,246 @@
+
+    <html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Potato Recipes</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Recipe Finder</h1>
+        <input type="text" id="searchBar" placeholder="Search recipes...">
+        <div id="searchResult" class="search-result"></div>
+        <div id="recipeCards" class="cards-container"></div>
+    </div>
+    <div id="recipeCards" class="cards-container"></div>
+    <button onclick="window.location.href='menu.html'">back to home</button>
+    <style>
+        body {
+    font-family: Arial, sans-serif;
+    background-color: #f9f9f9;
+    margin: 0;
+    padding: 0;
+}
+button {
+    padding: 12px 25px;
+    position:fixed;
+    border: 10px 15px;
+    background-color: #00bcd4;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+transition: 0.3s;
+color:#333;
+z-index: 10;
+left:1200px;
+bottom: 610px;
+
+}
+button:hover{
+    background-color: #008ba3;
+    transform: scale(1.05);
+}
+
+.container {
+    max-width: 1200px;
+    margin: 40px auto;
+    padding: 0 20px;
+    text-align: center;
+}
+
+h1 {
+    margin-bottom: 20px;
+    color: #333;
+}
+
+#searchBar {
+    width: 100%;
+    max-width: 400px;
+    padding: 10px 15px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.search-result {
+    margin-top: 10px;
+}
+
+.search-option {
+    display: inline-block;
+    background-color: #4CAF50; /* green button style */
+    color: white;
+    padding: 8px 12px;
+    margin: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+}
+
+.search-option:hover {
+    background-color: #45a049;
+}
+
+.cards-container {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 30px;
+    gap: 20px;
+}
+
+.card {
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    width: 30%; /* 3 cards per row */
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    height:350px;
+    display: flex;
+    flex-direction: column;
+}
+
+.card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.card-content {
+    padding: 15px;
+    text-align: center;
+    
+}
+
+.card-content h3 {
+    margin: 10px 0;
+    color: #333;
+}
+
+.view-btn {
+    background-color: #4CAF50; /* green */
+    color:white;
+    border: none;
+    padding: 10px 0px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    margin-top: 10px;
+    width: 100%;
+   
+
+}
+
+.view-btn:hover {
+    background-color: #45a049;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+}
+
+/* Responsive */
+@media(max-width: 900px) {
+    .card {
+        width: 45%;
+    }
+}
+
+@media(max-width: 600px) {
+    .card {
+        width:90%;
+    }
+}
+    </style>
+</body>
+<script>
+    const searchBar = document.getElementById('searchBar');
+const searchResult = document.getElementById('searchResult');
+const recipeCards = document.getElementById('recipeCards');
+
+const recipesData = {
+potato: [
+  { title: "Mashed Potato", img: "Creamy Mashed Potatoes with Mayonnaise.jpeg" },
+    { title: "Potato Salad", img: "The Best Simple Vegan Potato Salad Ingredients_ For the Potato Salad_ 2 pounds small yellow potatoes, washed and halved 1_2 cup red onion, finely diced 1_2 cup celery, finely chopped 1_4 cup fresh parsley, chopped.jpeg" },
+    { title: "Aloo Gobi", img: "Aloo Gobi (Indian Spiced Potatoes and Cauliflower).jpeg" },
+    { title: "Potato Fries", img: "Roasted Parmesan Potato Wedges.jpeg" },
+    { title: "Aloo Paratha", img: "How to make Perfect Aloo paratha recipe.jpeg" },
+],
+paneer: [
+    { title: "Paneer Butter Masala", img: "download (7).jpeg" },
+    { title: "Palak Paneer", img: "download (5).jpeg" },
+    { title: "Paneer Tikka", img: "Paneer Tikka.jpeg" },
+    { title: "Paneer Fried Rice", img: "Paneer Fried Rice Recipe - Simple Food Dishes.jpeg" },
+    { title: "Paneer Bhurji", img: "Palak Paneer Bhurji Recipe.jpeg" },
+],
+mushroom: [
+    { title: "Mushroom pulao", img: "download (6).jpeg" },
+    { title: "Mushroom masala", img: "Mushroom Tikka Masala.jpeg" },
+    { title: "Mushroom Pepper Fry", img: "Crispy Fried Mushrooms.jpeg" },
+    
+],
+    broccoli: [
+    { title: "Broccoli Stir Fry", img: "Broccoli and Mushroom Stir Fry_ An Incredible Ultimate Recipe.jpeg" },
+    { title: "Broccoli Pulao", img: "Broccoli Pulao.jpeg" },
+    { title: "Broccoli Paratha", img: "Broccoli Cheese Paratha.jpeg" },
+],
+    spinach: [
+    { title: "Palak Dal", img: "12 Healthy Dinner Recipes With Spinach.jpeg" },
+    { title: "Spinach Rice", img: "Crispy Air Fryer Zucchini_ Healthy, Delicious Recipes and Tips.jpeg" },
+]
+};
+
+searchBar.addEventListener('input', () => {
+    const query = searchBar.value.toLowerCase();
+    searchResult.innerHTML = '';
+    recipeCards.innerHTML = '';
+
+    for (let ingredient in recipesData)
+     {
+        if (ingredient.includes(query))
+    {
+           const option = document.createElement('div');
+        option.classList.add('search-option');
+        option.textContent = ingredient.charAt(0).toUpperCase() + ingredient.slice(1);
+        option.addEventListener('click', () => showRecipes(ingredient));
+        searchResult.appendChild(option);
+    }
+}
+
+            // Optional: show "No results found"
+            if (query && searchResult.innerHTML === '') {
+                searchResult.innerHTML = '<p>No results found.</p>';
+            }
+});
+
+function showRecipes(ingredient) {
+    recipeCards.innerHTML = '';
+    searchResult.innerHTML = '';
+    recipesData[ingredient].forEach(recipe => {
+        const card = document.createElement('div');
+        card.classList.add('card');
+
+        card.innerHTML = `
+            <img src="${recipe.img}" alt="${recipe.title}">
+            <div class="card-content">
+                    <h3>${recipe.title}</h3>
+                <button class="view-btn" onclick="viewRecipe()">View Recipe</button>
+                
+            </div>
+        `;
+
+        recipeCards.appendChild(card);
+    });
+}
+
+function viewRecipe() {
+    window.location.href = 'recipe.html';
+}
+
+</script>
+</html>
+                
+                
+    

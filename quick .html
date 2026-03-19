@@ -1,0 +1,166 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick and Easy Recipes</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Recipe Finder</h1>
+        <div id="recipeCards" class="cards-container"></div>
+    </div>
+    <button onclick="window.location.href='menu.html'">Back to Home</button>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f9f9f9;
+            margin: 0;
+            padding: 0;
+        }
+        button {
+            padding: 12px 25px;
+            position: fixed;
+            background-color: #00bcd4;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #333;
+            z-index: 10;
+            right: 40px;
+            top: 40px;
+            border:10px 15px;
+        }
+        button:hover {
+            background-color: #008ba3;
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .cards-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 30px;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 30%;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            height: 350px;
+            display: flex;
+            flex-direction: column;
+            
+        }
+
+        .card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 15px;
+            text-align: center;
+        }
+
+        .card-content h3 {
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .view-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            width:95px;
+            margin: 10px auto 0;
+            display: block;
+        }
+
+        .view-btn:hover {
+            background-color: #45a049;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        @media(max-width: 900px) {
+            .card {
+                width: 45%;
+            }
+        }
+
+        @media(max-width: 600px) {
+            .card {
+                width: 90%;
+            }
+        }
+    </style>
+    </head>
+
+    <script>
+        const recipeCards = document.getElementById('recipeCards');
+ 
+        const recipesData = 
+             [
+                { title: "Tomato rice", img: "Tomato Rice .jpeg" },
+                { title: "Lemon rice", img: "lemeon rice.jpeg" },
+                { title: "Kanda poha", img: "Poha.jpeg" },
+                { title: "Upma", img: "semiya.jpeg" },
+                { title: "Matar pulao", img: "matar pulao.jpeg" },
+                { title: "Noodles", img: "Noodles.jpeg" },
+                { title: "Pasta", img: "pasta.jpeg" },
+                { title: "Semiya upma", img: "semiya.jpeg" },
+            ];
+            
+        
+
+        window.addEventListener("DOMContentLoaded", () => {
+            showRecipes();
+        });
+
+        function showRecipes() {
+            recipeCards.innerHTML = '';
+            recipesData.forEach(recipe => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.innerHTML = `
+                    <img src="${recipe.img}" alt="${recipe.title}">
+                    <div class="card-content">
+                        <h3>${recipe.title}</h3>
+                        <button class="view-btn" onclick="viewRecipe()">View Recipe</button>
+                    </div>
+                `;
+                recipeCards.appendChild(card);
+            });
+        }
+
+        function viewRecipe() {
+            window.location.href = 'menu.html';
+        }
+    </script>
+</body>
+</html>

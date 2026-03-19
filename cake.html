@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Details</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    background-color: #f8f9fa;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .top-buttons {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 15px;
+    z-index: 100;
+  }
+
+  .top-buttons button {
+    background-color: #00bcd4;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .top-buttons button:hover {
+    background-color: #0097a7;
+  }
+.recipe-container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .steps {
+    background-image: url("download (2).jpeg");
+    background-size: cover;
+    background-position:center ;
+    flex: 1.3;
+    padding: 80px;
+    color:#222;
+    overflow-y: auto;
+    position: relative;
+    
+  }
+  .steps::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 0;
+}
+
+  .steps h2 {
+    margin-top: 100px;
+    font-size: 32px;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+
+  .steps ol {
+    font-size: 18px;
+    line-height: 2.3;
+    position: relative;
+    z-index: 1;
+  }
+
+  .video-section {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  video {
+    width: 70%;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+<div class="top-buttons">
+  <button onclick="goHome()">🏠 Home</button>
+  <button onclick="toggleLanguage()">🌐 Language</button>
+</div>
+
+<div class="recipe-container">
+  <div class="steps" id="steps"></div>
+  <div class="video-section">
+    <video id="recipeVideo" controls></video>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const recipeName = urlParams.get("name");
+  const heart = document.getElementById("heart");
+  const steps = document.getElementById("steps");
+  const video = document.getElementById("recipeVideo");
+  let isEnglish = true;
+
+  const recipes = {
+    chocolate_coconut_bar: {
+      en: {
+        title: "Chocolate coconut bar",
+        steps: [
+         "Mix grated coconut and condensed milk in a bowl.",
+"shape the mixture into small bars.",
+"Freeze for 15-20 minutes.",
+"Melt chocolate with butter.",
+"Dip the frozen bars in melted chocolate.",
+"Keep in fridge until set."
+],
+        video: "videos/chocolate_coconut.mp4"
+      },
+      kn: {
+        title: "ಚಾಕೊಲೇಟ್ ಕೋಕೋನಟ್ ಬಾರ್",
+        steps: [
+           "ತೆಂಗಿನತುರಿ ಮತ್ತು ಕೊಂಡೆನ್ಸ್ಡ್ ಮಿಲ್ಕ್‌ ಅನ್ನು ಒಂದು ಬೌಲಿನಲ್ಲಿ ಮಿಶ್ರಣಿಸಿ.",
+"ಮಿಶ್ರಣವನ್ನು ಸಣ್ಣ ಬಾರ್ ಆಕಾರದಲ್ಲಿ ಮಾಡಿ.",
+"15-20 ನಿಮಿಷ ಫ್ರೀಜ್‌ನಲ್ಲಿ ಇಡಿ.",
+"ಚಾಕೊಲೇಟ್ ಮತ್ತು ಬೆಣ್ಣೆಯನ್ನು ಕರಗಿಸಿ.",
+"ಫ್ರೀಜ್‌ನಿಂದ ತೆಗೆದ ಬಾರ್‌ಗಳನ್ನು ಚಾಕೊಲೇಟ್‌ನಲ್ಲಿ ಮುಳುಗಿಸಿ.",
+"ಸೆಟ್ ಆಗುವವರೆಗೆ ಫ್ರಿಜ್‌ನಲ್ಲಿ ಇಡಿ."
+      ],
+        video: "videos/chocolate_coconut.mp4"
+      }
+    },
+   homemade_chocolate: {
+      en: {
+        title: "Homemade chocolate",
+        steps: [
+          "Melt butter in a pan.",
+"Add cocoa powder, milk powder, and sugar.",
+"Mix well till smooth.",
+"Pour the mixture into moulds.",
+"Refrigerate for 1 hour to set."
+        ],
+        video: "videos/chocolate.mp4"
+      },
+      kn: {
+        title: "ಹೋಮ್ ಮೇಡ್ ಚಾಕೊಲೇಟ್",
+        steps: [
+         "ಪ್ಯಾನ್ನಲ್ಲಿ ಬೆಣ್ಣೆ ಕರಗಿಸಿ.",
+"ಅದಕ್ಕೆ ಕೋಕೋ ಪುಡಿ, ಹಾಲಿನ ಪುಡಿ ಮತ್ತು ಸಕ್ಕರೆ ಸೇರಿಸಿ.",
+"ಚೆನ್ನಾಗಿ ಕಲಸಿ ಸಾಫ್ಟ್ ಆಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಮಿಶ್ರಣವನ್ನು ಚಾಕೊಲೇಟ್ ಮಾಲ್ಡ್‌ನಲ್ಲಿ ಹಾಕಿ.",
+"ಒಂದು ಗಂಟೆ ಫ್ರಿಜ್‌ನಲ್ಲಿ ಇಟ್ಟು ಸೆಟ್ ಆಗಲು ಬಿಡಿ."
+        ],
+        video: "videos/chocolate.mp4"
+      }
+    },
+   dry_fruit_chocolate : {
+      en: {
+        title: "Dry fruit chocolate",
+        steps: [
+          "Melt chocolate with butter.",
+"Add chopped dry fruits and mix well.",
+"Pour into moulds or flat tray.",
+"Refrigerate for 1-2 hours.",
+"Cut into pieces and enjoy!"
+        ],
+        video: ""
+      },
+      kn: {
+        title: "ಡ್ರೈ ಫ್ರೂಟ್ ಚಾಕೊಲೇಟ್",
+        steps: [
+         "ಚಾಕೊಲೇಟ್ ಮತ್ತು ಬೆಣ್ಣೆ ಕರಗಿಸಿ.",
+"ಅದಕ್ಕೆ ಒಣಹಣ್ಣುಗಳು ಸೇರಿಸಿ ಚೆನ್ನಾಗಿ ಕಲಸಿ.",
+"ಮಾಲ್ಡ್ ಅಥವಾ ಪ್ಲೇಟ್‌ನಲ್ಲಿ ಹಾಕಿ.",
+"1-2 ಗಂಟೆ ಫ್ರಿಜ್‌ನಲ್ಲಿ ಇಟ್ಟು ಸೆಟ್ ಆಗಲು ಬಿಡಿ.",
+"ತುಂಡುಮಾಡಿ ಸರ್ವ್ ಮಾಡಿ!"
+        ],
+        video: ""
+      }
+    },
+    Oreo_milk_with_chocolate_foam: {
+      en: {
+        title: "Oreo milk with chocolate foam",
+        steps: [
+         "Crush Oreos and add to a blender.",
+"Pour milk, sugar, and cocoa powder.",
+"Blend until smooth and creamy.",
+"Pour into a glass.",
+"Top with whipped cream or chocolate foam."
+        ],
+        video: "videos/oreo_milkshake.mp4"
+      },
+      kn: {
+        title: "ಚಾಕೊಲೇಟ್ ಫೋಮ್ ಜೊತೆಗೆ ಓರಿಯೋ ಹಾಲು",
+        steps: [
+         "ಓರಿಯೊ ಬಿಸ್ಕತ್‌ಗಳನ್ನು ಕುಟ್ಟಿ ಮಿಕ್ಸರ್‌ಗೆ ಹಾಕಿ.",
+"ಹಾಲು, ಸಕ್ಕರೆ, ಕೋಕೋ ಪುಡಿ ಸೇರಿಸಿ.",
+"ಚೆನ್ನಾಗಿ ಮಿಕ್ಸ್ ಮಾಡಿ ಕ್ರೀಮಿ ಆಗುವವರೆಗೆ.",
+"ಗ್ಲಾಸ್‌ಗೆ ಸುರಿಸಿ.",
+"ಮೆಲೆಯಾಗಿ ಕ್ರೀಮ್ ಅಥವಾ ಚಾಕೋಲೇಟ್ ಫೋಮ್ ಹಾಕಿ."
+        ],
+        video: "videos/oreo_milkshake.mp4"
+      }
+    },
+    Chocolate_shake: {
+      en: {
+        title: "Chocolate shake",
+        steps: [
+        "Add milk, syrup, sugar, and ice cream to a blender.",
+"Blend until thick and smooth.",
+"Pour into a tall glass.",
+"Top with some chocolate syrup or ice cream scoop."
+        ],
+        video: "videos/chocolate_shake.mp4"
+      },
+      kn: {
+        title: "ಚಾಕೊಲೇಟ್ ಶೇಕ್",
+        steps: [
+         "ಹಾಲು, ಸಿರಪ್, ಸಕ್ಕರೆ, ಐಸ್‌ಕ್ರೀಮ್ ಮಿಕ್ಸರ್‌ಗೆ ಹಾಕಿ.",
+"ಮೃದುವಾಗುವವರೆಗೆ ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ಗ್ಲಾಸ್‌ಗೆ ಸುರಿಸಿ.",
+"ಮೇಲಕ್ಕೆ ಸಿರಪ್ ಅಥವಾ ಐಸ್‌ಕ್ರೀಮ್ ಸ್ಕೂಪ್ ಹಾಕಿ."
+        ],
+        video: "videos/chocolate_shake.mp4"
+      }
+    },
+  Dates_milk_shake : {
+      en: {
+        title: "Dates milk shake",
+        steps: [
+          "Soak dates in warm milk for 10 minutes.",
+"Blend soaked dates with milk and honey.",
+"Serve chilled in a glass."
+        ],
+        video: "videos/dates_milk_shake.mp4"
+      },
+      kn: {
+        title: "ಖರ್ಜೂರ ಹಾಲು ಶೇಕ್",
+        steps: [
+          "ಖರ್ಜೂರವನ್ನು 10 ನಿಮಿಷ ಬೆಚ್ಚಗಿನ ಹಾಲಿನಲ್ಲಿ ನೆನೆಸಿ.",
+"ಅದನ್ನು ಹಾಲು ಮತ್ತು ಜೇನುತುಪ್ಪದ ಜೊತೆ ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ತಂಪಾಗಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/dates_milk_shake.mp4"
+      }
+    },
+   Banana_shake : {
+      en: {
+        title: "Banana shake",
+        steps: [
+          "Peel and chop banana.",
+"Blend banana, milk, and sugar/honey.",
+"Add ice if needed.",
+"Pour and serve chilled."
+            ],
+        video: "videos/banana_shake.mp4"
+      },
+      kn: {
+        title: "ಬಾಳೆಹಣ್ಣು ಹಾಲು ಶೇಕ್",
+        steps: [
+         "ಬಾಳೆಹಣ್ಣು ಸಿಪ್ಪೆ ತೆಗೆಯಿರಿ ಮತ್ತು ತುಂಡು ಮಾಡಿ.",
+"ಹಾಲು, ಸಕ್ಕರೆ/ಜೇನು ಸೇರಿಸಿ ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ಐಸ್ ಬೇಕಾದರೆ ಹಾಕಿ.",
+"ತಂಪಾಗಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/banana_shake.mp4"
+      }
+    },
+   rasmali : {
+      en: {
+        title: "Rasmali ",
+        steps: [
+       "Make small flattened balls from paneer (chhena).",
+"Boil them in sugar water till soft.",
+"In another pan, boil milk with saffron and cardamom.",
+"Add boiled paneer balls into milk.",
+"Chill and serve cold."
+        ],
+        video: "videos/rasamali.mp4"
+      },
+      kn: {
+        title: "ರಸಮಲೈ",
+        steps: [
+         "ಪನೀರ್ (ಛೇನಾ) ನಿಂದ ಸಣ್ಣ ಚಪ್ಪಟೆ ಉಂಡೆಗಳನ್ನು ಮಾಡಿ.",
+"ಸಕ್ಕರೆ ನೀರಿನಲ್ಲಿ ಅವು ಮೃದುವಾಗುವವರೆಗೆ ಕುದಿಸಿರಿ.",
+"ಬೇರೆ ಪಾತ್ರೆಯಲ್ಲಿ ಹಾಲು, ಕೇಸರಿ, ಏಲಕ್ಕಿ ಹಾಕಿ ಕುದಿಸಿರಿ.",
+"ಅದಕ್ಕೆ ಬೇಯಿಸಿದ ಉಂಡೆಗಳನ್ನು ಹಾಕಿ.",
+"ತಣ್ಣಗಾಗಿಸಿದ ನಂತರ ಬಡಿಸಿ."
+        ],
+        video: "videos/rasamali.mp4"
+      }
+    },
+    gulab_janum: {
+      en: {
+        title: "Gulab janum",
+        steps: [
+        "Mix milk powder, maida, and ghee.",
+"Add milk slowly and make a soft dough.",
+"Roll small balls and fry on low flame till golden.",
+"Soak in warm sugar syrup with cardamom."
+        ],
+        video: "videos/jamun.mp4"
+         },
+      kn: {
+        title: "ಗುಲಾಬ್ ಜಾಮೂನು",
+        steps:[
+            "ಹಾಲಿನ ಪುಡಿ, ಮೈದಾ ಮತ್ತು ತುಪ್ಪವನ್ನು ಸೇರಿಸಿ.",
+"ಸ್ವಲ್ಪ ಸ್ವಲ್ಪವಾಗಿ ಹಾಲು ಸೇರಿಸಿ ಮೃದುವಾದ ಹಿಟ್ಟು ಮಾಡಿ.",
+"ಸಣ್ಣ ಉಂಡೆಗಳಾಗಿ ಮಾಡಿ ನಿಧಾನ ಉರಿಯಲ್ಲಿ ಬಂಗಾರದ ಬಣ್ಣ ಬರುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+"ಬಿಸಿ ಸಕ್ಕರೆ ಸಿರಪಿನಲ್ಲಿ ಏಲಕ್ಕಿ ಹಾಕಿ ಅದರಲ್ಲಿ ಉಂಡೆಗಳನ್ನು ನೆನೆಸಿರಿ."
+        ],
+        video: "videos/jamun.mp4"
+      }
+    },
+    kaju_katli: {
+      en: {
+        title: "Kaju katli",
+        steps: [
+       "Grind cashews into a fine powder.",
+"In a pan, add sugar and little water, heat till it forms syrup.",
+"Add cashew powder and stir on low flame.",
+"Mix till it becomes a soft dough.",
+"Roll it flat and cut into diamond shapes.",
+        ],
+        video: "videos/kaju_katli.mp4"
+      },
+      kn: {
+        title: "ಕಜು ಕಟ್ಲಿ",
+        steps: [
+       "ಗೋಡಂಬಿಯನ್ನು ಸಣ್ಣ ಪುಡಿಯಾಗಿ ಅರೆದುಕೊಳ್ಳಿ.",
+"ಪಾತ್ರೆಯಲ್ಲಿ ಸಕ್ಕರೆ ಮತ್ತು ಸ್ವಲ್ಪ ನೀರು ಹಾಕಿ ಸಿರಪ್ ಆಗುವವರೆಗೆ ಕುದಿಸಿರಿ.",
+"ಅದಕ್ಕೆ ಗೋಡಂಬಿ ಪುಡಿ ಸೇರಿಸಿ ನಿಧಾನವಾಗಿ ಕಲಸಿ.",
+"ಮೃದುವಾದ ಹಿಟ್ಟಿನಂತಾಗುವವರೆಗೆ ಕಲಸಿ.",
+"ಬೇಳನದೊಂದಿಗೆ ಬಿಚ್ಚಿ, ವಜ್ರಾಕಾರದ ತುಂಡುಗಳಾಗಿ ಕತ್ತರಿಸಿ.",
+        ],
+        video: "videos/kaju_katli.mp4"
+      }
+    },
+    kalakand_receipe: {
+      en: {
+        title: "Kalakand receipe",
+        steps: [
+       "Boil milk and curdle it using lemon juice.",
+"Drain water and get soft paneer.",
+"Cook paneer with condensed milk on low flame.",
+"Stir till thick and set on a greased plate.",
+"Cut into squares after cooling."
+        ],
+        video: "videos/sweet.mp4"
+      },
+      kn: {
+        title: "ಕಲಾಕಂದ",
+        steps: [
+         "ಹಾಲು ಕುದಿಸಿ ಅದಕ್ಕೆ ನಿಂಬೆ ರಸ ಹಾಕಿ ಕುಡಿಸಿ.",
+"ನೀರನ್ನು ಬೇರ್ಪಡಿಸಿ ಮೃದು ಪನೀರ್ ಪಡೆಯಿರಿ.",
+"ಪನೀರ್ ಗೆ ಕೊಂಡೆನ್ಸ್ಡ್ ಮಿಲ್ಕ್ ಸೇರಿಸಿ ನಿಧಾನ ಉರಿಯಲ್ಲಿ ಬೇಯಿಸಿ.",
+"ಗಟ್ಟಿಯಾಗಿ ಬಂದ್ರೆ ಎಣ್ಣೆ ಹಚ್ಚಿದ ತಟ್ಟೆಯಲ್ಲಿ ಹರಡಿ.",
+"ತಣ್ಣಗಾದ ನಂತರ ಚೌಕಾಕಾರದ ತುಂಡುಗಳಾಗಿ ಕತ್ತರಿಸಿ."
+        ],
+        video: "videos/sweet.mp4"
+      }
+    },
+    badam_biscuits: {
+      en: {
+        title: "Badam biscuits",
+        steps:[
+      "Grind ½ cup almonds into fine powder.",
+"Mix 1 cup maida, ½ cup sugar, and ½ tsp baking powder.",
+"Add almond powder, ½ cup butter, and few drops of milk.",
+"Knead into dough and shape cookies.",
+"Bake at 180°C for 12-15 minutes."
+        ],
+        video: "videos/badam_biscuits.mp4"
+      },
+      kn: {
+        title: "ಬಾದಾಮಿ ಕುಕೀಸ್",
+        steps: [
+        "½ ಕಪ್ ಬಾದಾಮಿಯನ್ನು ಪುಡಿಯಾಗಿ ಅರೆದು ಇಡಿ.",
+"1 ಕಪ್ ಮೈದಾ, ½ ಕಪ್ ಸಕ್ಕರೆ, ½ ಟೀ ಸ್ಪೂನ್ ಬೇಕಿಂಗ್ ಪೌಡರ್ ಸೇರಿಸಿ.",
+"ಬಾದಾಮಿ ಪುಡಿ, ½ ಕಪ್ ಬೆಣ್ಣೆ ಮತ್ತು ಸ್ವಲ್ಪ ಹಾಲು ಹಾಕಿ.",
+"ಮೃದುವಾದ ಮುದ್ದೆ ಮಾಡಿ ಕುಕೀಸ್ ಆಕಾರದಲ್ಲಿ ಮಾಡಿ.",
+"180°C ಗೆ 12-15 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+        ],
+        video: "videos/badam_biscuits.mp4"
+      }
+    },
+    chocolate_cookies: {
+      en: {
+        title: "Chocolate cookies",
+        steps: [
+      "Mix 1 cup maida, ¼ cup cocoa powder, and ½ tsp baking soda.",
+"Add ½ cup butter, ½ cup sugar, and 1 tsp vanilla essence.",
+"Make a smooth dough using little milk.",
+"Shape into cookies and place on tray.",
+"Bake at 180°C for 12 minutes."
+        ],
+        video: "videos/chocolate_cookies.mp4"
+      },
+      kn: {
+        title: "ಚಾಕೊಲೇಟ್ ಕುಕೀಸ್",
+        steps: [
+         "1 ಕಪ್ ಮೈದಾ, ¼ ಕಪ್ ಕೋಕೋ ಪೌಡರ್, ½ ಟೀ ಸ್ಪೂನ್ ಬೇಕಿಂಗ್ ಸೋಡಾ ಹಾಕಿ.",
+"½ ಕಪ್ ಬೆಣ್ಣೆ, ½ ಕಪ್ ಸಕ್ಕರೆ ಮತ್ತು 1 ಟೀ ಸ್ಪೂನ್ ವೆನಿಲ್ಲಾ ಎಸೆನ್ಸ್ ಸೇರಿಸಿ.",
+"ಸ್ವಲ್ಪ ಹಾಲು ಹಾಕಿ ಮೃದುವಾದ ಮಿಶ್ರಣ ಮಾಡಿ.",
+"ಕುಕೀಸ್ ಆಕಾರದಲ್ಲಿ ಮಾಡಿ ಟ್ರೇ ಮೇಲೆ ಇಡಿ.",
+"180°C ಗೆ 12 ನಿಮಿಷ ಬೇಯಿಸಿ."
+        ],
+        video: "videos/chocolate_cookies.mp4"
+      }
+    },
+    vanilla_biscuits: {
+      en: {
+        title: "Vanilla biscuits",
+        steps: [
+       "Mix 1 cup maida, ½ cup sugar, and a pinch of baking powder.",
+"Add ½ cup butter and 1 tsp vanilla essence.",
+"Knead into soft dough using a little milk.",
+"Roll and cut into biscuit shapes.",
+"Bake at 180°C for 10-12 minutes till golden."
+        ],
+        video: "videos/vanilla_biscuits.mp4"
+      },
+      kn: {
+        title: "ವೆನಿಲ್ಲಾ ಬಿಸ್ಕಟ್‌ಗಳು",
+        steps: [
+        "1 ಕಪ್ ಮೈದಾ, ½ ಕಪ್ ಸಕ್ಕರೆ, ಸ್ವಲ್ಪ ಬೇಕಿಂಗ್ ಪೌಡರ್ ಸೇರಿಸಿ.",
+"½ ಕಪ್ ಬೆಣ್ಣೆ ಮತ್ತು 1 ಟೀ ಸ್ಪೂನ್ ವೆನಿಲ್ಲಾ ಎಸೆನ್ಸ್ ಹಾಕಿ.",
+"ಸ್ವಲ್ಪ ಹಾಲು ಹಾಕಿ ಮೃದುವಾದ ಮುದ್ದೆಯಂತೆ ಕಲಸಿ.",
+"ಚಪಾತಿಯಂತೆ ಉದುರಿ ಬಿಸ್ಕಟ್ ಆಕಾರದಲ್ಲಿ ಕತ್ತರಿಸಿ.",
+"180°C ಗೆ 10-12 ನಿಮಿಷ ಚಿನ್ನದ ಬಣ್ಣ ಬರುವವರೆಗೆ ಬೇಯಿಸಿ."
+        ],
+        video: "videos/vanilla_biscuits.mp4"
+      }
+    },
+   double_chocolate_cookies: {
+      en: {
+        title: "Double chocolate cookies",
+        steps: [
+       "Take 1 cup maida, ½ cup cocoa powder, ½ tsp baking soda.",
+"Mix ½ cup butter and ¾ cup sugar until creamy.",
+"Add 1 egg and 1 tsp vanilla essence.",
+"Mix dry ingredients with this cream.",
+"Add chocolate chips.",
+"Make small balls, bake at 180°C for 12-15 minutes."
+        ],
+        video: ""
+      },
+      kn: {
+        title: "ಡಬಲ್ ಚಾಕೊಲೇಟ್ ಕುಕೀಸ್",
+        steps: [
+        "1 ಕಪ್ ಮೈದಾ, ½ ಕಪ್ ಕೋಕೋ ಪೌಡರ್, ½ ಟೀ ಸ್ಪೂನ್ ಬೇಕಿಂಗ್ ಸೋಡಾ ಹಾಕಿ.",
+"½ ಕಪ್ ಬೆಣ್ಣೆ ಮತ್ತು ¾ ಕಪ್ ಸಕ್ಕರೆ ಚೆನ್ನಾಗಿ ಕಲಸಿ.",
+"1 ಮೊಟ್ಟೆ ಮತ್ತು 1 ಟೀ ಸ್ಪೂನ್ ವೆನಿಲ್ಲಾ ಎಸೆನ್ಸ್ ಸೇರಿಸಿ.",
+"ಒಣ ಪದಾರ್ಥಗಳನ್ನು ಈ ಮಿಶ್ರಣದಲ್ಲಿ ಸೇರಿಸಿ.",
+"ಚಾಕೊಲೇಟ್ ಚಿಪ್ಸ್ ಹಾಕಿ.",
+"ಸಣ್ಣ ಉಂಡೆಗಳಾಗಿ ಮಾಡಿ 180°C ಗೆ 12-15 ನಿಮಿಷ ಬೇಯಿಸಿ."
+        ],
+        video: ""
+      }
+    },
+   vanilla_cake: {
+      en: {
+        title: "Vanilla cake",
+        steps: [
+       "Beat butter and sugar till fluffy.",
+"Add eggs and vanilla essence; mix well.",
+"Add maida, baking powder, and milk; make smooth batter.",
+"Pour into greased tin.",
+"Bake at 180°C for 30-35 mins until golden."
+        ],
+        video: ""
+      },
+      kn: {
+        title: "ವ್ಯಾನಿಲ್ಲಾ ಕೇಕ್",
+        steps: [
+         "ಬೆಣ್ಣೆ ಮತ್ತು ಸಕ್ಕರೆಯನ್ನು ಫ್ಲಫಿ ಆಗುವವರೆಗೆ ಬಿಟ್ಟು ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ಮೊಟ್ಟೆ ಮತ್ತು ವ್ಯಾನಿಲ್ಲಾ ಎಸೆನ್ಸ್ ಸೇರಿಸಿ ಚೆನ್ನಾಗಿ ಕಲಸಿ.",
+"ಹಿಟ್ಟು, ಬೇಕಿಂಗ್ ಪೌಡರ್, ಹಾಲು ಸೇರಿಸಿ ಮೃದು ಮಿಶ್ರಣ ಮಾಡಿ.",
+"ತೈಲ ಹಚ್ಚಿದ ಟಿನ್ನಿನಲ್ಲಿ ಮಿಶ್ರಣವನ್ನು ಹಾಕಿ.",
+"180°C ನಲ್ಲಿ 30-35 ನಿಮಿಷ ಬೇಯಿಸಿ, ಬಂಗಾರದ ಬಣ್ಣ ಬಂದಾಗ ತೆಗೆದುಕೊಳ್ಳಿ."
+        ],
+        video: ""
+      }
+    },
+     oreo_cake: {
+      en: {
+        title: "Oreo cake",
+        steps: [
+      "ಬೆಣ್ಣೆ ಮತ್ತು ಸಕ್ಕರೆಯನ್ನು ಫ್ಲಫಿ ಆಗುವವರೆಗೆ ಬಿಟ್ಟು ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ಮೊಟ್ಟೆ ಮತ್ತು ವ್ಯಾನಿಲ್ಲಾ ಎಸೆನ್ಸ್ ಸೇರಿಸಿ ಚೆನ್ನಾಗಿ ಕಲಸಿ.",
+"ಹಿಟ್ಟು, ಬೇಕಿಂಗ್ ಪೌಡರ್, ಹಾಲು ಸೇರಿಸಿ ಮೃದು ಮಿಶ್ರಣ ಮಾಡಿ.",
+"ತೈಲ ಹಚ್ಚಿದ ಟಿನ್ನಿನಲ್ಲಿ ಮಿಶ್ರಣವನ್ನು ಹಾಕಿ.",
+"180°C ನಲ್ಲಿ 30-35 ನಿಮಿಷ ಬೇಯಿಸಿ, ಬಂಗಾರದ ಬಣ್ಣ ಬಂದಾಗ ತೆಗೆದುಕೊಳ್ಳಿ."
+        ],
+        video: "videos/oreo_cake.mp4"
+      },
+      kn: {
+        title: "ಒರಿಯೋ ಕೇಕ್",
+        steps: [
+       "20 ಒರಿಯೋ ಬಿಸ್ಕತ್ತುಗಳನ್ನು ಪುಡಿಮಾಡಿ.",
+"1 ಕಪ್ ಹಾಲು ಮತ್ತು 1 ಟೀ ಸ್ಪೂನ್ ಬೇಕಿಂಗ್ ಪೌಡರ್ ಸೇರಿಸಿ ಚೆನ್ನಾಗಿ ಕಲಸಿ.",
+"ತೈಲ ಹಚ್ಚಿದ ಟಿನ್ನಿನಲ್ಲಿ ಹಾಕಿ.",
+"ಓವನ್ ಅಥವಾ ಕುಕ್ಕರ್‌ನಲ್ಲಿ 30-35 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+"ತಣ್ಣಗಾದ ನಂತರ ಒರಿಯೋ ಪುಡಿ ಅಥವಾ ಕ್ರೀಮ್‌ನಿಂದ ಅಲಂಕರಿಸಿ."
+],
+        video: "videos/oreo_cake.mp4"
+      }
+      },
+    marble_pound_cake: {
+      en: {
+        title: "Marble pound cake",
+        steps: [
+      "Mix butter and sugar until creamy.",
+"Add eggs one by one and mix well.",
+"Add maida (flour), baking powder, and milk-mix smoothly.",
+"Divide batter into two parts; add cocoa powder to one part.",
+"Pour both batters alternately into a cake tin and swirl with a fork.",
+"Bake at 180°C for 35-40 mins."
+        ],
+        video: "videos/marble_pound.mp4"
+      },
+      kn: {
+        title: "ಮಾರ್ಬಲ್ ಪೌಂಡ್ ಕೇಕ್",
+        steps: [
+        "ಬೆಣ್ಣೆ ಮತ್ತು ಸಕ್ಕರೆಯನ್ನು ಚೆನ್ನಾಗಿ ಕ್ರೀಮ್ ಆಗುವವರೆಗೆ ಮಿಕ್ಸ್ ಮಾಡಿ.",
+"ಮೊಟ್ಟೆಗಳನ್ನು ಒಂದರ ನಂತರ ಒಂದನ್ನು ಸೇರಿಸಿ ಚೆನ್ನಾಗಿ ಕಲಸಿ.",
+"ಹಿಟ್ಟು, ಬೇಕಿಂಗ್ ಪೌಡರ್ ಮತ್ತು ಹಾಲು ಸೇರಿಸಿ ಮೃದುವಾಗಿ ಮಿಶ್ರಣ ಮಾಡಿ.",
+"ಮಿಶ್ರಣವನ್ನು ಎರಡು ಭಾಗ ಮಾಡಿ; ಒಂದರಲ್ಲಿ ಕೋಕೋ ಪೌಡರ್ ಹಾಕಿ.",
+"ಎರಡೂ ಭಾಗಗಳನ್ನು ಪರ್ಯಾಯವಾಗಿ ಟಿನ್ನಿನಲ್ಲಿ ಹಾಕಿ, ಫೋರ್ಕ್‌ನಿಂದ ಸ್ವಲ್ಪ ಮಿಶ್ರಣ ಮಾಡಿ.",
+"180°C ನಲ್ಲಿ 35-40 ನಿಮಿಷ ಬೇಯಿಸಿ."
+        ],
+        video: "videos/marble_pound.mp4"
+      }
+    },
+    sabudana_kheer: {
+      en: {
+        title: "Sabudana kheer",
+        steps: [
+      "Wash sabudana and soak it in water for 2 hours.",
+"Boil milk in a pan and add soaked sabudana.",
+"Cook until sabudana becomes transparent.",
+"Add sugar and stir well.",
+"Add cardamom powder and mix.",
+"In another pan, fry cashews and raisins in ghee, then add them to the kheer.",
+"Serve warm or chilled."
+        ],
+        video: "videos/kheer.mp4"
+      },
+      kn: {
+        title: "ಸಬ್ಬಕ್ಕಿ ಪಾಯಸ",
+        steps: [
+        "ಸಬ್ಬಕ್ಕಿಯನ್ನು ತೊಳೆದು 2 ಗಂಟೆ ನೀರಿನಲ್ಲಿ ನೆನೆಸಿಡಿ.",
+"ಒಂದು ಪಾತ್ರೆಯಲ್ಲಿ ಹಾಲು ಕುದಿಸಿ, ನೆನೆಸಿದ ಸಬ್ಬಕ್ಕಿ ಹಾಕಿ.",
+"ಸಬ್ಬಕ್ಕಿ ಪಾರದರ್ಶಕವಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಸಕ್ಕರೆ ಹಾಕಿ ಚೆನ್ನಾಗಿ ಕಲಸಿ.",
+"ಏಲಕ್ಕಿ ಪುಡಿ ಹಾಕಿ ಮಿಶ್ರಣ ಮಾಡಿ.",
+"ತುಪ್ಪದಲ್ಲಿ ಕಾಜು, ದ್ರಾಕ್ಷಿ ಕರಿಯಿಸಿ ಪಾಯಸಕ್ಕೆ ಹಾಕಿ.",
+"ಬಿಸಿ ಅಥವಾ ತಣ್ಣಗಾಗಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/kheer.mp4"
+      }
+    },
+    creamy_phirni: {
+      en: {
+        title: "Creamy phirni",
+        steps: [
+      "Wash and soak rice for 30 minutes.",
+"Grind it into a coarse paste with little water.",
+"Boil milk, then add the rice paste slowly, stirring continuously.",
+"Cook on low flame until thick and creamy.",
+"Add sugar, cardamom powder, and saffron.",
+"Stir well and let it cool.",
+"Pour into small bowls, garnish with nuts, and refrigerate."
+        ],
+        video: "videos/creamy_phirni.mp4"
+      },
+      kn: {
+        title: "ಕ್ರೀಮಿ ಫಿರ್ನಿ",
+        steps: [
+       "ಅಕ್ಕಿಯನ್ನು ತೊಳೆದು 30 ನಿಮಿಷ ನೆನೆಸಿಡಿ.",
+"ಸ್ವಲ್ಪ ನೀರಿನಲ್ಲಿ ಅದನ್ನು ಮೊಟ್ಟೆಯಾದ ಪೇಸ್ಟ್ ಆಗಿ ರುಬ್ಬಿ.",
+"ಹಾಲು ಕುದಿಸಿ, ನಿಧಾನವಾಗಿ ಅಕ್ಕಿ ಪೇಸ್ಟ್ ಹಾಕಿ ಕಲಸುತ್ತಾ ಇರಲಿ.",
+"ನಿಧಾನ ಉರಿಯಲ್ಲಿ ಗಟ್ಟಿಯಾಗುವವರೆಗೆ ಬೇಯಿಸಿ.",
+"ಸಕ್ಕರೆ, ಏಲಕ್ಕಿ ಪುಡಿ, ಕೇಸರಿ ಹಾಕಿ ಕಲಸಿ.",
+"ತಣ್ಣಗಾಗಲು ಬಿಡಿ.",
+"ಚಿಕ್ಕ ಬೌಲ್‌ಗಳಲ್ಲಿ ಹಾಕಿ, ಮೇಲೆ ಬಾದಾಮಿ, ಪಿಸ್ತಾ ಅಲಂಕಾರ ಮಾಡಿ ಫ್ರಿಡ್ಜ್‌ನಲ್ಲಿ ಇಡಿ."
+        ],
+        video: "videos/creamy_phirni.mp4"
+      }
+    },
+};
+function renderRecipe() {
+    const lang = isEnglish ? "en" : "kn";
+    const r = recipes[recipeName][lang];
+    steps.innerHTML = `<h2>${r.title}</h2><ol>${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>`;
+    video.src = r.video;
+  }
+function toggleLanguage() {
+    isEnglish = !isEnglish;
+    renderRecipe();
+  }
+ function goHome() {
+    window.location.href = "baking.html";
+  }
+  renderRecipe();
+</script>
+
+</body>
+</html>

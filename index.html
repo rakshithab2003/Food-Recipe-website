@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce Product Showcase</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">Trendora</div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Products</a>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <h1>Discover the Best Deals</h1>
+    <p>Trendy fashion, latest gadgets, and more at your fingertips.</p>
+    <button class="cta">Shop Now</button>
+  </section>
+<section class="filters">
+ 
+  <div id="products"></div>
+
+<div class="categories">
+  <button class="filter-btn active" data-category="all">All</button>
+  <button class="filter-btn" data-category="fashion">Fashion</button>
+  <button class="filter-btn" data-category="electronics">Electronics</button>
+  <button class="filter-btn" data-category="accessories">Accessories</button>
+</div>
+</section>
+
+  <!-- Product Showcase -->
+  <section class="products">
+    <h2>Featured Products</h2>
+    <div class="product-grid" id="productGrid">
+      <!-- Products will be injected by JavaScript -->
+    </div>
+  </section>
+
+  <!-- Product Modal -->
+  <div id="productModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal()">&times;</span>
+      <img id="modalImg" src="" alt="">
+      <h3 id="modalTitle"></h3>
+      <p id="modalPrice"></p>
+      <p id="modalDesc"></p>
+      <button class="cta">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 ShopEase. All rights reserved.</p>
+  </footer>
+
+  <script src="script.js"></script> 
+  <style>
+    
+    /* Global */
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background:#DBC2A6;
+  color: #333;
+}
+
+/* Navbar */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #DBC2A6;
+  padding: 15px 40px;
+  color: white;
+}
+
+.navbar nav a {
+  margin: 0 15px;
+  text-decoration: none;
+  color: #D6B9FC;
+  font-weight: 500;
+}
+
+.logo {
+  font-size: 1.5em;
+  font-weight: bold;
+}
+
+/* Hero */
+.hero {
+  text-align: center;
+  padding: 80px 20px;
+  background: #99744A;
+  color: white;
+}
+
+.hero h1 {
+  font-size: 3em;
+}
+
+.cta {
+  background: #D6B9FC;
+  border: none;
+  padding: 12px 24px;
+  font-size: 1em;
+  border-radius: 25px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+.cta:hover {
+  background: #838CE5;
+  color: white;
+}
+
+/* Filters */
+.filters {
+  text-align: center;
+  padding: 30px 20px;
+}
+
+#searchInput {
+  padding: 10px 15px;
+  width: 250px;
+  border: 2px solid #838CE5;
+  border-radius: 25px;
+  margin-bottom: 20px;
+}
+
+.categories button {
+  margin: 5px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 25px;
+  background: #50207A;
+  color: white;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.categories button:hover,
+.categories button.active {
+  background: #838CE5;
+}
+
+/* Products */
+.products {
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.product-card {
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: 0.3s;
+  cursor: pointer;
+}
+
+.product-card:hover {
+  transform: scale(1.05);
+}
+
+.product-card img {
+  width: 100%;
+  border-radius: 12px;
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-content {
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  text-align: center;
+  max-width: 400px;
+  position: relative;
+}
+
+.modal-content img {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.close {
+  position: absolute;
+  top: 15px; right: 20px;
+  font-size: 2em;
+  color: #50207A;
+  cursor: pointer;
+}
+
+/* Footer */
+footer {
+  background: #50207A;
+  color: white;
+  text-align: center;
+  padding: 15px;
+  margin-top: 50px;
+}
+  </style>
+</body>
+</html>

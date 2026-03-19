@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recipe Details</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    background-color: #f8f9fa;
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .top-buttons {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    gap: 15px;
+    z-index: 100;
+  }
+
+  .top-buttons button {
+    background-color: #00bcd4;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .top-buttons button:hover {
+    background-color: #0097a7;
+  }
+
+  .heart {
+    position: fixed;
+    top: 20px;
+    left: 25px;
+    font-size: 28px;
+    color: gray;
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+
+  .heart.liked {
+    color: red;
+    transform: scale(1.2);
+  }
+
+  .recipe-container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .steps {
+    background-image: url("download (2).jpeg");
+    background-size: cover;
+    background-position:center ;
+    flex: 1.3;
+    padding: 80px;
+    color:#222;
+    overflow-y: auto;
+    position: relative;
+    
+  }
+  .steps::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 0;
+}
+
+  .steps h2 {
+    margin-top: 100px;
+    font-size: 32px;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+
+  .steps ol {
+    font-size: 18px;
+    line-height: 2.3;
+    position: relative;
+    z-index: 1;
+  }
+
+  .video-section {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  video {
+    width: 70%;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+<div class="heart" id="heart">❤️</div>
+
+<div class="top-buttons">
+  <button onclick="goHome()">🏠 Home</button>
+  <button onclick="toggleLanguage()">🌐 Language</button>
+</div>
+
+<div class="recipe-container">
+  <div class="steps" id="steps"></div>
+  <div class="video-section">
+    <video id="recipeVideo" controls></video>
+  </div>
+</div>
+
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const recipeName = urlParams.get("name");
+  const heart = document.getElementById("heart");
+  const steps = document.getElementById("steps");
+  const video = document.getElementById("recipeVideo");
+  let isEnglish = true;
+
+  const recipes = {
+    "paneer": {
+      en: {
+        title: "paneer",
+        steps: [
+          "Marinate chicken with yogurt and spices for at least 30 minutes.",
+          "Heat butter in a pan and sauté onions until golden brown.",
+          "Add tomatoes, cook till soft, and blend into a smooth paste.",
+          "Cook marinated chicken until tender.",
+          "Mix in cream, butter, and garam masala. Simmer for 5 minutes.",
+          "Serve hot with naan or rice."
+
+    ],
+        video: "videos/butter_chicken.mp4"
+      },
+      kn: {
+        title: "ಬಟರ್ ಚಿಕನ್",
+        steps: [
+           "ಚಿಕನ್ ಅನ್ನು ಮೊಸರು ಮತ್ತು ಮಸಾಲೆಗಳೊಂದಿಗೆ ಕನಿಷ್ಠ 30 ನಿಮಿಷಗಳ ಕಾಲ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+          "ಬೆಣ್ಣೆಯನ್ನು ಪ್ಯಾನ್ನಲ್ಲಿ ಬಿಸಿ ಮಾಡಿ ಮತ್ತು ಈರುಳ್ಳಿಯನ್ನು ಬಂಗಾರದ ಬಣ್ಣ ಬರುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+          "ಟೊಮ್ಯಾಟೊ ಸೇರಿಸಿ, ಸೊಪ್ಪಾಗುವವರೆಗೆ ಬೇಯಿಸಿ ಮತ್ತು ಪೇಸ್ಟ್ ಮಾಡಿ.",
+          "ಮೆರಿನೇಟ್ ಮಾಡಿದ ಚಿಕನ್ ಬೇಯಿಸಿ.",
+          "ಕ್ರೀಮ್, ಬೆಣ್ಣೆ ಮತ್ತು ಗರಂ ಮಸಾಲ ಸೇರಿಸಿ 5 ನಿಮಿಷಗಳ ಕಾಲ ಬೇಯಿಸಿ.",
+          "ನಾನ್ ಅಥವಾ ಅನ್ನದೊಂದಿಗೆ ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+      ],
+        video: "videos/butter_chicken.mp4"
+      }
+    },
+   chicken_biryani: {
+      en: {
+        title: "Chicken Biryani",
+        steps: [
+          "Wash and marinate chicken with curd and spices.",
+          "Cook basmati rice until 70% done.",
+          "Layer chicken and rice in a pot.",
+          "Add saffron milk and fried onions.",
+          "Cover and cook on low flame for 20 minutes.",
+          "Serve hot with raita."
+        ],
+        video: "videos/chicken_biriyani.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಬಿರಿಯಾನಿ",
+        steps: [
+          "ಚಿಕನ್ ಅನ್ನು ಮೊಸರು ಮತ್ತು ಮಸಾಲೆಗಳಿಂದ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+          "ಬಾಸ್ಮತಿ ಅಕ್ಕಿಯನ್ನು 70% ಬೇಯಿಸಿ.",
+          "ಒಂದು ಪಾತ್ರೆಯಲ್ಲಿ ಚಿಕನ್ ಮತ್ತು ಅಕ್ಕಿ ಲೇಯರ್ ಮಾಡಿ.",
+          "ಕೇಸರಿ ಹಾಲು ಮತ್ತು ಹುರಿದ ಈರುಳ್ಳಿ ಸೇರಿಸಿ.",
+          "ಮುಚ್ಚಿ, ನಿಧಾನವಾದ ಉರಿಯಲ್ಲಿ 20 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+          "ರೈತದ ಜೊತೆ ಬಿಸಿ ಬಿರಿಯಾನಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_biriyani.mp4"
+      }
+    },
+    chicken_kebab: {
+      en: {
+        title: "Chicken Kebab",
+        steps: [
+          "Mix minced chicken with spices and herbs.",
+          "Shape into kebabs and insert skewers.",
+          "Grill or pan-fry until golden brown.",
+          "Serve with mint chutney."
+        ],
+        video: "videos/chicken_kebab.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಕಬಾಬ್",
+        steps: [
+          "ಕೀಮಾ ಚಿಕನ್‌ಗೆ ಮಸಾಲೆ ಮತ್ತು ಸೊಪ್ಪುಗಳನ್ನು ಸೇರಿಸಿ.",
+          "ಕಬಾಬ್ ಆಕಾರಕ್ಕೆ ಮಾಡಿಸಿ, ಸ್ಟಿಕ್ಕುಗಳಲ್ಲಿ ಇರಿಸಿ.",
+          "ಗ್ರಿಲ್ ಅಥವಾ ಪ್ಯಾನ್‌ನಲ್ಲಿ ಬಣ್ಣ ಬದಲಾದವರೆಗೆ ಬೇಯಿಸಿ.",
+          "ಪುದೀನ ಚಟ್ನಿಯೊಂದಿಗೆ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_kebab.mp4"
+      }
+    },
+    chicken_curry: {
+      en: {
+        title: "Chicken Curry",
+        steps: [
+          "Sauté onions, tomatoes, and spices.",
+          "Add chicken pieces and mix well.",
+          "Add water and simmer for 20 minutes.",
+          "Garnish with coriander and serve."
+        ],
+        video: "videos/chiken curry.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಕರ್ರಿ",
+        steps: [
+          "ಈರುಳ್ಳಿ, ಟೊಮ್ಯಾಟೋ ಮತ್ತು ಮಸಾಲೆಗಳನ್ನು ಹುರಿಯಿರಿ.",
+          "ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಸೇರಿಸಿ ಮತ್ತು ಚೆನ್ನಾಗಿ ಮಿಶ್ರಣ ಮಾಡಿ.",
+          "ನೀರು ಸೇರಿಸಿ, 20 ನಿಮಿಷ ನಿಧಾನ ಉರಿಯಲ್ಲಿ ಬೇಯಿಸಿ.",
+          "ಕೊತ್ತಂಬರಿ ಸೊಪ್ಪಿನಿಂದ ಅಲಂಕರಿಸಿ, ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chiken curry.mp4"
+      }
+    },
+    chicken_KFC: {
+      en: {
+        title: "Chicken KFC",
+        steps: [
+          "Wash and clean chicken pieces thoroughly.",
+"Marinate them with salt, pepper, ginger-garlic paste, and a little lemon juice for 30 minutes.",
+"In a bowl, mix flour, cornflour, salt, pepper, red chili powder, and mixed herbs.",
+"Beat 2 eggs in another bowl.",
+"Dip the marinated chicken pieces first in the egg, then coat them well with the flour mixture.",
+"For extra crispiness, repeat the coating twice.",
+"Heat oil in a deep pan and fry the chicken on medium flame until golden brown and crispy.",
+"Remove and drain excess oil on tissue paper.",
+"Serve hot with tomato ketchup or mayonnaise."
+        ],
+        video: "videos/chicken_KFC.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ KFC",
+        steps: [
+          "ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಚೆನ್ನಾಗಿ ತೊಳೆಯಿರಿ ಮತ್ತು ಸ್ವಚ್ಛಗೊಳಿಸಿ.",
+"ಉಪ್ಪು, ಮೆಣಸಿನ ಪುಡಿ, ಶುಂಠಿ-ಬೆಳ್ಳುಳ್ಳಿ ಪೇಸ್ಟ್ ಮತ್ತು ಸ್ವಲ್ಪ ನಿಂಬೆ ರಸ ಹಾಕಿ 30 ನಿಮಿಷ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+"ಒಂದು ಪಾತ್ರೆಯಲ್ಲಿ ಹಿಟ್ಟು, ಕಾರ್ನ್‌ಫ್ಲೋರ್, ಉಪ್ಪು, ಮೆಣಸಿನ ಪುಡಿ, ಕೆಂಪು ಮೆಣಸಿನ ಪುಡಿ ಮತ್ತು ಮಿಶ್ರ ಸೊಪ್ಪುಗಳನ್ನು ಸೇರಿಸಿ.",
+"ಮತ್ತೊಂದು ಪಾತ್ರೆಯಲ್ಲಿ 2 ಮೊಟ್ಟೆ ಒಡೆದು ಚೆನ್ನಾಗಿ ಬಾರಿಸಿ.",
+"ಮೆರಿನೇಟ್ ಮಾಡಿದ ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಮೊದಲು ಮೊಟ್ಟೆಯಲ್ಲಿ ಮುಳುಗಿಸಿ, ನಂತರ ಹಿಟ್ಟಿನ ಮಿಶ್ರಣದಲ್ಲಿ ಚೆನ್ನಾಗಿ ಹೊದಿಸಿ.",
+"ಹೆಚ್ಚು ಕ್ರಿಸ್ಪಿಯಾಗಿ ಬೇಕಾದರೆ, ಈ ಪ್ರಕ್ರಿಯೆಯನ್ನು ಎರಡು ಬಾರಿ ಪುನರಾವರ್ತಿಸಿ.",
+"ಆಳವಾದ ಬಾಣಲೆಯಲ್ಲಿನ ಎಣ್ಣೆ ಬಿಸಿ ಮಾಡಿ, ಮಧ್ಯಮ ಉರಿಯಲ್ಲಿ ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಬಂಗಾರದ ಬಣ್ಣ ಬರುವವರೆಗೆ ಹುರಿಯಿರಿ.",
+"tissue ಮೇಲೆ ತೆಗೆದು ಹೆಚ್ಚುವರಿ ಎಣ್ಣೆಯನ್ನು ತೆಗೆದುಹಾಕಿ.",
+"ಟೊಮ್ಯಾಟೊ ಕೆಚಪ್ ಅಥವಾ ಮೆಯೋನೈಸ್ ಜೊತೆಗೆ ಬಿಸಿ ಬಿಸಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_KFC.mp4"
+      }
+    },
+    chicken_tikka: {
+      en: {
+        title: "Chicken Tikka",
+        steps: [
+          "Marinate chicken cubes with curd and tikka masala.",
+          "Rest for 2 hours.",
+          "Grill until slightly charred.",
+          "Serve with lemon and onion rings."
+        ],
+        video: "videos/chicken_tikka.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಟಿಕ್ಕಾ",
+        steps: [
+          "ಚಿಕನ್ ತುಂಡುಗಳನ್ನು ಮೊಸರು ಮತ್ತು ಟಿಕ್ಕಾ ಮಸಾಲೆಯಲ್ಲಿ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+          "2 ಗಂಟೆ ವಿಶ್ರಾಂತಿ ನೀಡಿ.",
+          "ಸ್ವಲ್ಪ ಕರಿದ ಬಣ್ಣ ಬರುವವರೆಗೆ ಗ್ರಿಲ್ ಮಾಡಿ.",
+          "ನಿಂಬೆ ಮತ್ತು ಈರುಳ್ಳಿ ರಿಂಗ್ಸ್ ಜೊತೆ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_tikka.mp4"
+      }
+    }
+    chicken_biryani: {
+      en: {
+        title: "Chicken Biryani",
+        steps: [
+          "Wash and marinate chicken with curd and spices.",
+          "Cook basmati rice until 70% done.",
+          "Layer chicken and rice in a pot.",
+          "Add saffron milk and fried onions.",
+          "Cover and cook on low flame for 20 minutes.",
+          "Serve hot with raita."
+        ],
+        video: "videos/chicken_biriyani.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಬಿರಿಯಾನಿ",
+        steps: [
+          "ಚಿಕನ್ ಅನ್ನು ಮೊಸರು ಮತ್ತು ಮಸಾಲೆಗಳಿಂದ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+          "ಬಾಸ್ಮತಿ ಅಕ್ಕಿಯನ್ನು 70% ಬೇಯಿಸಿ.",
+          "ಒಂದು ಪಾತ್ರೆಯಲ್ಲಿ ಚಿಕನ್ ಮತ್ತು ಅಕ್ಕಿ ಲೇಯರ್ ಮಾಡಿ.",
+          "ಕೇಸರಿ ಹಾಲು ಮತ್ತು ಹುರಿದ ಈರುಳ್ಳಿ ಸೇರಿಸಿ.",
+          "ಮುಚ್ಚಿ, ನಿಧಾನವಾದ ಉರಿಯಲ್ಲಿ 20 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+          "ರೈತದ ಜೊತೆ ಬಿಸಿ ಬಿರಿಯಾನಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_biriyani.mp4"
+      }
+    },
+    chicken_biryani: {
+      en: {
+        title: "Chicken Biryani",
+        steps: [
+          "Wash and marinate chicken with curd and spices.",
+          "Cook basmati rice until 70% done.",
+          "Layer chicken and rice in a pot.",
+          "Add saffron milk and fried onions.",
+          "Cover and cook on low flame for 20 minutes.",
+          "Serve hot with raita."
+        ],
+        video: "videos/chicken_biriyani.mp4"
+      },
+      kn: {
+        title: "ಚಿಕನ್ ಬಿರಿಯಾನಿ",
+        steps: [
+          "ಚಿಕನ್ ಅನ್ನು ಮೊಸರು ಮತ್ತು ಮಸಾಲೆಗಳಿಂದ ಮೆರಿನೇಟ್ ಮಾಡಿ.",
+          "ಬಾಸ್ಮತಿ ಅಕ್ಕಿಯನ್ನು 70% ಬೇಯಿಸಿ.",
+          "ಒಂದು ಪಾತ್ರೆಯಲ್ಲಿ ಚಿಕನ್ ಮತ್ತು ಅಕ್ಕಿ ಲೇಯರ್ ಮಾಡಿ.",
+          "ಕೇಸರಿ ಹಾಲು ಮತ್ತು ಹುರಿದ ಈರುಳ್ಳಿ ಸೇರಿಸಿ.",
+          "ಮುಚ್ಚಿ, ನಿಧಾನವಾದ ಉರಿಯಲ್ಲಿ 20 ನಿಮಿಷ ಬೇಯಿಸಿ.",
+          "ರೈತದ ಜೊತೆ ಬಿಸಿ ಬಿರಿಯಾನಿ ಸರ್ವ್ ಮಾಡಿ."
+        ],
+        video: "videos/chicken_biriyani.mp4"
+      }
+    },
+};
+
+  function renderRecipe() {
+    const lang = isEnglish ? "en" : "kn";
+    const r = recipes[recipeName][lang];
+    steps.innerHTML = `<h2>${r.title}</h2><ol>${r.steps.map(s => `<li>${s}</li>`).join("")}</ol>`;
+    video.src = r.video;
+  }
+
+  function toggleLanguage() {
+    isEnglish = !isEnglish;
+    renderRecipe();
+  }
+
+  function goHome() {
+    window.location.href = "recipes.html";
+  }
+
+  heart.addEventListener("click", () => {
+    heart.classList.toggle("liked");
+    alert(heart.classList.contains("liked") ? "Added to Wishlist ❤️" : "Removed from Wishlist 💔");
+  });
+
+  renderRecipe();
+</script>
+
+</body>
+</html>
